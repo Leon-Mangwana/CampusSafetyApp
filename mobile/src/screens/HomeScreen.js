@@ -5,6 +5,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
+import { useSOSContext } from '../context/SOSContext';
 
 const SAFETY_TIPS = [
   'Walk in well-lit areas and stay aware of your surroundings after dark.',
@@ -23,6 +24,15 @@ const greetingFor = (date) => {
 
 const HomeScreen = ({ navigation }) => {
   const { user } = useAuth();
+  const sos = useSOSContext();
+  const sosTitle = sos.isActive ? 'SOS is active' : 'Emergency Alert';
+  let sosSubtitle = 'Alert campus security instantly';
+  if (sos.isActive) {
+    if (sos.backendStatus === 'failed') sosSubtitle = 'Not sent yet — tap to retry';
+    else if (sos.backendStatus === 'pending') sosSubtitle = 'Contacting security — tap to view';
+    else if (sos.serverStatus === 'responded') sosSubtitle = 'Security is responding — tap to view';
+    else sosSubtitle = 'Security alerted — tap to view or cancel';
+  }
   const firstName = (user?.fullName || 'there').split(' ')[0];
   const initial = firstName.charAt(0).toUpperCase();
   const greeting = greetingFor(new Date());
@@ -62,16 +72,18 @@ const HomeScreen = ({ navigation }) => {
 
         {/* Emergency SOS — most important action, prominent */}
         <TouchableOpacity
-          style={styles.sosButton}
+          style={[styles.sosButton, sos.isActive && styles.sosButtonActive]}
           onPress={() => navigation.navigate('SOS')}
           activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel={`${sosTitle}. ${sosSubtitle}`}
         >
           <View style={styles.sosIconBadge}>
             <Text style={styles.sosIconText}>SOS</Text>
           </View>
           <View style={{ flex: 1, marginLeft: 14 }}>
-            <Text style={styles.sosTitle}>Emergency Alert</Text>
-            <Text style={styles.sosSubtitle}>Notify security & contacts instantly</Text>
+            <Text style={styles.sosTitle}>{sosTitle}</Text>
+            <Text style={styles.sosSubtitle}>{sosSubtitle}</Text>
           </View>
           <Text style={styles.sosArrow}>›</Text>
         </TouchableOpacity>
@@ -184,6 +196,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3, shadowRadius: 8,
   },
+  sosButtonActive: { backgroundColor: COLORS.dangerDark, borderWidth: 2, borderColor: COLORS.white },
   sosIconBadge: {
     width: 48, height: 48, borderRadius: 24,
     backgroundColor: 'rgba(255,255,255,0.25)',
