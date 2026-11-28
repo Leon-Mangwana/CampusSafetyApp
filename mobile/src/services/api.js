@@ -173,6 +173,13 @@ export const updateSOSLocation = (alertId, latitude, longitude, accuracy) =>
 export const cancelSOSAlert = (alertId) =>
   apiRequest(`/sos/${encodeURIComponent(alertId)}/cancel`, { method: 'PUT' });
 
+/**
+ * The signed-in user's own current SOS alert (status fields only), or null.
+ * @returns {Promise<{alert: null | {alertId: string, status: 'active'|'responded'|'closed',
+ *   timestamp: string, locationStatus: string, closedBy: null|'user'|'security'}}>}
+ */
+export const getMySOSAlert = () => apiRequest('/sos/mine');
+
 export const getSOSAlerts = (status = '') => {
   const query = status ? `?status=${encodeURIComponent(status)}` : '';
   return apiRequest(`/sos${query}`);
