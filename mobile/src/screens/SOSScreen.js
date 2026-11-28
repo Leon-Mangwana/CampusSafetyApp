@@ -1,12 +1,18 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useSOS } from './sos/useSOS';
+import { useSOSContext } from '../context/SOSContext';
 import SOSIdleView from './sos/SOSIdleView';
 import SOSActiveView from './sos/SOSActiveView';
 
 const SOSScreen = () => {
   const { user } = useAuth();
-  const sos = useSOS(user);
+  const sos = useSOSContext();
+  const { refreshLocation } = sos;
+
+  // Get a GPS fix ready as soon as the screen opens so the alert can carry it.
+  useEffect(() => {
+    refreshLocation();
+  }, [refreshLocation]);
 
   const locationLine = sos.location
     ? `${sos.location.latitude.toFixed(4)}, ${sos.location.longitude.toFixed(4)}` +
@@ -18,9 +24,11 @@ const SOSScreen = () => {
       <SOSActiveView
         user={user}
         backendStatus={sos.backendStatus}
+        serverStatus={sos.serverStatus}
         locationLine={locationLine}
         onRetry={sos.retry}
         onCancel={sos.cancel}
+        onTextContacts={sos.textContacts}
       />
     );
   }

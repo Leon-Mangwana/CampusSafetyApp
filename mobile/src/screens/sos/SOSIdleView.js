@@ -35,7 +35,7 @@ const SOSIdleView = ({ user, holdProgress, gpsSignal, locationLine, onPressIn, o
         </View>
       </View>
 
-      <Text style={styles.sendToLabel}>Your real-time location will be sent to:</Text>
+      <Text style={styles.sendToLabel}>When you activate SOS:</Text>
       <ScrollView style={styles.contactsScroll} contentContainerStyle={{ paddingBottom: 4 }}>
         <ContactList user={user} />
       </ScrollView>
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   },
   sosText: { color: COLORS.white, fontSize: 32, fontWeight: '800' },
   holdText: { color: 'rgba(255,255,255,0.8)', fontSize: 11, fontWeight: '600', marginTop: 4 },
-  sendToLabel: { fontSize: 13, color: COLORS.danger, marginBottom: 8 },
+  sendToLabel: { fontSize: 13, fontWeight: '600', color: COLORS.danger, marginBottom: 10 },
   contactsScroll: { maxHeight: 180, width: '100%' },
   callRow: { flexDirection: 'row', marginTop: 16, gap: 12, width: '100%' },
   callBtn: { flex: 1, backgroundColor: COLORS.white, borderRadius: 10, padding: 14, alignItems: 'center', borderWidth: 1 },

@@ -7,6 +7,7 @@ const {
   updateSOSLocation,
   resolveSOSAlert,
   getActiveSOSAlerts,
+  getMySOSAlert,
   cancelSOS,
 } = require('../controllers/sosController');
 
@@ -16,6 +17,7 @@ router.post('/', authenticateUser, sosLimiter, triggerSOS);
 router.put('/:alertId/location', authenticateUser, writeLimiter, updateSOSLocation);
 router.put('/:alertId/resolve', authenticateUser, staff, writeLimiter, resolveSOSAlert);
 router.put('/:alertId/cancel', authenticateUser, writeLimiter, cancelSOS);
+router.get('/mine', authenticateUser, readLimiter, getMySOSAlert);
 router.get('/', authenticateUser, staff, readLimiter, getActiveSOSAlerts);
 
 module.exports = router;

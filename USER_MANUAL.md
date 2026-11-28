@@ -213,7 +213,8 @@ detected severity badge.
 
 The SOS feature was the highest-priority safety mechanism in the
 application. It transmitted the student's live GPS coordinates to
-campus security and to the three registered emergency contacts.
+campus security, and prepared a text message for the student to send
+to the registered emergency contacts.
 
 1. From the **Home** screen the student tapped the red **Emergency
    Alert** card. The **Emergency SOS** screen appeared.
@@ -227,9 +228,11 @@ campus security and to the three registered emergency contacts.
      Security Dashboard within three seconds, and sent a push
      notification to every on-duty security officer.
    - Opened the device's SMS application with a pre-filled message
-     containing the student's live Google Maps location, addressed
-     to all registered emergency contacts. The student tapped **Send**
-     in the SMS application to dispatch the message.
+     containing a Google Maps link to the student's position at that
+     moment, addressed to all registered emergency contacts. The
+     student tapped **Send** in the SMS application to dispatch the
+     message. The contacts did not receive live tracking; a **Text my
+     contacts** button on the SOS Active screen reopened the message.
 4. While the SOS was active, the student's GPS coordinates were
    transmitted to the backend every three seconds, allowing campus
    security to track the student's movement in real time.
@@ -239,11 +242,20 @@ campus security and to the three registered emergency contacts.
    Security Dashboard displayed the student's phone number with a
    **Call Student** button in place of the map link.
 6. A status line under the pulsing indicator confirmed whether security
-   had received the alert ("Security notified"). If the server could
-   not be reached, the line read "Could not reach security" with a
-   **Retry** button, and the **Call Security** / **Call Police**
-   buttons dialled the campus control room and the Zimbabwe Republic
-   Police (995) directly.
+   had received the alert ("Security notified — waiting for an officer
+   to respond"). When an officer accepted the alert on the dashboard,
+   the screen changed to "Security is responding" within about five
+   seconds. If the server could not be reached, the line read "Could
+   not reach security" with a **Retry** button, and the **Call
+   Security** / **Call Police** buttons dialled the campus control
+   room and the Zimbabwe Republic Police (995) directly.
+7. The alert stayed active if the student left the SOS screen. The
+   Home screen's red card read **SOS is active** and returned the
+   student to the SOS Active screen, and location continued to be sent
+   while the application was open. If the application was closed and
+   reopened, the active alert was recovered from the server.
+8. When security closed the alert, the SOS Active screen was dismissed
+   and the student was told the alert had been closed.
 
 *[Insert Figure A.7 here]*
 
@@ -259,7 +271,9 @@ resolved, the student cancelled the alert as follows.
    the bottom.
 2. A confirmation dialog asked the student to confirm.
 3. The student tapped **Yes, Cancel**. The alert was closed on the
-   server and the SOS Active screen was dismissed.
+   server and the SOS Active screen was dismissed. If the server could
+   not be reached, the screen stayed active and told the student that
+   security still saw the alert, so the two never disagreed.
 
 ### A.5.5 Viewing the Campus Heatmap
 

@@ -1,11 +1,24 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Animated, SafeAreaView, ActivityIndicator } from 'react-native';
+import {
+  View, Text, TouchableOpacity, StyleSheet, Animated, SafeAreaView, ActivityIndicator, ScrollView,
+} from 'react-native';
 import { COLORS } from '../../constants/theme';
 import { getSecurityNumber, getSecurityLabel, POLICE_NUMBER } from '../../constants/emergencyNumbers';
 import { dial } from '../../utils/dial';
 import ContactList from './ContactList';
 
-const SOSActiveView = ({ user, backendStatus, locationLine, onRetry, onCancel }) => {
+// The headline only ever claims what the server has confirmed.
+const headlineFor = (backendStatus, responded) => {
+  if (backendStatus === 'failed') return 'Not sent yet — retry or call security';
+  if (backendStatus === 'pending') return 'Contacting campus security…';
+  return responded ? 'Security is responding' : 'Security has been alerted';
+};
+
+const SOSActiveView = ({
+  user, backendStatus, serverStatus, locationLine, onRetry, onCancel, onTextContacts,
+}) => {
+  const responded = backendStatus === 'notified' && serverStatus === 'responded';
+  const hasContacts = Array.isArray(user?.emergencyContacts) && user.emergencyContacts.length > 0;
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -21,8 +34,9 @@ const SOSActiveView = ({ user, backendStatus, locationLine, onRetry, onCancel })
 
   return (
     <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <Text style={styles.title}>SOS ACTIVE</Text>
-      <Text style={styles.subtitle}>Help is on the way</Text>
+      <Text style={styles.subtitle} accessibilityLiveRegion="polite">{headlineFor(backendStatus, responded)}</Text>
 
       <Animated.View style={[styles.circle, { transform: [{ scale: pulseAnim }] }]}>
         <Text style={styles.circleText}>SOS</Text>
@@ -33,6 +47,7 @@ const SOSActiveView = ({ user, backendStatus, locationLine, onRetry, onCancel })
         style={[
           styles.status,
           backendStatus === 'notified' && { backgroundColor: 'rgba(76, 175, 80, 0.25)' },
+          responded && { backgroundColor: 'rgba(76, 175, 80, 0.5)' },
           backendStatus === 'failed' && { backgroundColor: 'rgba(255, 235, 59, 0.25)' },
         ]}
         accessibilityLiveRegion="polite"
@@ -43,7 +58,13 @@ const SOSActiveView = ({ user, backendStatus, locationLine, onRetry, onCancel })
             <Text style={styles.statusText}>Notifying campus security…</Text>
           </>
         )}
-        {backendStatus === 'notified' && <Text style={styles.statusText}>✓ Security notified</Text>}
+        {backendStatus === 'notified' && (
+          <Text style={[styles.statusText, { flex: 1 }]}>
+            {responded
+              ? '✓ An officer has accepted your alert and is responding'
+              : '✓ Security notified — waiting for an officer to respond'}
+          </Text>
+        )}
         {backendStatus === 'failed' && (
           <>
             <Text style={[styles.statusText, { flex: 1 }]}>⚠ Could not reach security</Text>
@@ -55,8 +76,17 @@ const SOSActiveView = ({ user, backendStatus, locationLine, onRetry, onCancel })
       </View>
 
       <View style={styles.infoBox}>
-        <Text style={styles.infoText}>Your real-time location is being shared with:</Text>
         <ContactList user={user} variant="dark" />
+        {hasContacts && (
+          <TouchableOpacity
+            style={styles.textContactsButton}
+            onPress={onTextContacts}
+            accessibilityRole="button"
+            accessibilityLabel="Open a text message to my emergency contacts"
+          >
+            <Text style={styles.textContactsText}>Text my contacts</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       <View style={styles.callRow}>
@@ -75,12 +105,14 @@ const SOSActiveView = ({ user, backendStatus, locationLine, onRetry, onCancel })
       <TouchableOpacity style={styles.cancelButton} onPress={onCancel} accessibilityRole="button">
         <Text style={styles.cancelText}>Cancel SOS</Text>
       </TouchableOpacity>
+      </ScrollView>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.dangerDark },
+  scroll: { paddingBottom: 32 },
   title: { fontSize: 28, fontWeight: '800', color: COLORS.white, textAlign: 'center', marginTop: 40 },
   subtitle: { fontSize: 16, color: 'rgba(255,255,255,0.8)', textAlign: 'center', marginTop: 4 },
   circle: {
@@ -98,7 +130,10 @@ const styles = StyleSheet.create({
   retryButton: { backgroundColor: COLORS.white, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 6 },
   retryText: { color: COLORS.danger, fontSize: 13, fontWeight: '700' },
   infoBox: { backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 12, padding: 16, marginHorizontal: 24 },
-  infoText: { color: COLORS.white, fontSize: 13, textAlign: 'center', marginBottom: 12 },
+  textContactsButton: {
+    backgroundColor: COLORS.white, borderRadius: 8, paddingVertical: 10, alignItems: 'center', marginTop: 4,
+  },
+  textContactsText: { color: COLORS.dangerDark, fontSize: 14, fontWeight: '700' },
   callRow: { flexDirection: 'row', marginHorizontal: 24, marginTop: 16, gap: 12 },
   callBtn: {
     flex: 1, backgroundColor: 'rgba(255,255,255,0.25)', borderRadius: 10, padding: 14,

@@ -93,6 +93,49 @@ describe('SOS routes', () => {
     });
   });
 
+  describe('GET /sos/mine', () => {
+    const mine = (who = 'student1') =>
+      request(ctx.app).get('/api/sos/mine').set('Authorization', `Bearer ${ctx.tokens[who]}`);
+
+    it('returns null when the caller has never sent an SOS', async () => {
+      const res = await mine();
+      expect(res.status).toBe(200);
+      expect(res.body.alert).toBeNull();
+    });
+
+    it('follows the alert from active to responded to closed, for the owner only', async () => {
+      const alertId = (await post({ latitude: -19.5, longitude: 29.8 })).body.alertId;
+      const officer = `Bearer ${ctx.tokens.officer1}`;
+
+      let res = await mine();
+      expect(res.body.alert).toMatchObject({ alertId, status: 'active', closedBy: null });
+      // Only status fields: no coordinates, phone or contacts.
+      expect(res.body.alert).not.toHaveProperty('latitude');
+      expect(res.body.alert).not.toHaveProperty('userPhone');
+      expect(res.body.alert).not.toHaveProperty('emergencyContacts');
+      expect((await mine('student2')).body.alert).toBeNull();
+
+      await request(ctx.app).put(`/api/sos/${alertId}/resolve`).set('Authorization', officer).send({ status: 'responded' });
+      res = await mine();
+      expect(res.body.alert).toMatchObject({ alertId, status: 'responded' });
+
+      await request(ctx.app).put(`/api/sos/${alertId}/resolve`).set('Authorization', officer).send({ status: 'closed' });
+      res = await mine();
+      expect(res.body.alert).toMatchObject({ alertId, status: 'closed', closedBy: 'security' });
+    });
+
+    it('prefers an open alert over a newer closed one and reports user cancellation', async () => {
+      ctx.db._set('sosAlerts', {
+        a: { alertId: 'a', userId: 'student1', status: 'active', timestamp: iso(3000) },
+        b: { alertId: 'b', userId: 'student1', status: 'closed', cancelledBy: 'user', timestamp: iso(1000) },
+        c: { alertId: 'c', userId: 'student2', status: 'active', timestamp: iso(500) },
+      });
+      expect((await mine()).body.alert.alertId).toBe('a');
+      ctx.db._set('sosAlerts/a/status', 'closed');
+      expect((await mine()).body.alert).toMatchObject({ alertId: 'b', closedBy: 'user' });
+    });
+  });
+
   it('lists newest first and honours the status filter', async () => {
     ctx.db._set('sosAlerts', {
       a: { alertId: 'a', userId: 'x', status: 'active', timestamp: iso(3000) },
