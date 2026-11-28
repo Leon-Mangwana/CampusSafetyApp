@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — SOS trust
+
+- The student's SOS screen now follows the alert on the server (new `GET /api/sos/mine`): it shows
+  "Security is responding" when an officer accepts it and closes when security closes it. "Help is
+  on the way" is no longer shown before anything has been confirmed.
+- SOS state lives above the navigator (`SOSProvider`): leaving the SOS screen no longer drops the
+  alert or stops location updates, Home shows an "SOS is active" card, and an open alert is
+  recovered from the server after the app restarts or returns to the foreground.
+- Retry checks whether the earlier attempt reached the server before resending, so a timeout no
+  longer produces a duplicate alert.
+- Cancel only dismisses the screen once the server has closed the alert.
+- The screens no longer claim emergency contacts receive live location. They state that security is
+  alerted automatically and that contacts get a text the student must send; a "Text my contacts"
+  button reopens the message.
+
 ## Unreleased — deployment hardening
 
 ### Security
