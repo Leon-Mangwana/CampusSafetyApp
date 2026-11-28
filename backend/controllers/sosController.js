@@ -201,6 +201,42 @@ const getActiveSOSAlerts = async (req, res) => {
 };
 
 /**
+ * The caller's own current SOS alert, so the student's app can show whether
+ * security has responded and can return to an alert after the app restarts.
+ *
+ * Returns the newest alert that is still open (active or responded); if none
+ * is open, the newest alert of any status, so a client that was showing an
+ * alert learns it has been closed. Only status fields are returned.
+ */
+const getMySOSAlert = async (req, res) => {
+  try {
+    const snapshot = await db.ref('sosAlerts').orderByChild('userId').equalTo(req.user.uid).once('value');
+    const mine = [];
+    snapshot.forEach((child) => {
+      const v = child.val();
+      if (v && typeof v === 'object') mine.push(v);
+    });
+    mine.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+    const current = mine.find((a) => a.status !== 'closed') || mine[0] || null;
+
+    res.json({
+      alert: current && {
+        alertId: current.alertId,
+        status: current.status,
+        timestamp: current.timestamp,
+        locationStatus: current.locationStatus || 'none',
+        closedBy: current.status === 'closed'
+          ? (current.cancelledBy === 'user' ? 'user' : 'security')
+          : null,
+      },
+    });
+  } catch (error) {
+    log.error('sos.mine_failed', { err: error });
+    res.status(500).json({ error: 'Failed to retrieve your SOS alert.' });
+  }
+};
+
+/**
  * Cancel own SOS alert
  */
 const cancelSOS = async (req, res) => {
@@ -236,6 +272,7 @@ module.exports = {
   updateSOSLocation,
   resolveSOSAlert,
   getActiveSOSAlerts,
+  getMySOSAlert,
   cancelSOS,
   SOS_STATUSES,
 };
