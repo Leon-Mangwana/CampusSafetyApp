@@ -1,18 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, ScrollView,
   TextInput, Alert, SafeAreaView, Switch,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { COLORS } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
 import { useDevicePrefs } from '../context/DevicePrefsContext';
 import { updateProfile } from '../services/api';
 import { isValidPhone } from '../utils/validators';
+import { auth } from '../services/firebase';
+import { checkEmailVerified, sendVerificationEmail } from '../services/account';
+import { friendlyAuthError } from '../utils/authErrors';
 
 const MAX_CONTACTS = 5;
 const MIN_CONTACTS = 3;
 
-const SettingsScreen = () => {
+const SettingsScreen = ({ navigation }) => {
   const { user, signOut, updateUser } = useAuth();
   const { prefs, setPref } = useDevicePrefs();
   const [editing, setEditing] = useState(false);
@@ -24,6 +28,37 @@ const SettingsScreen = () => {
     while (padded.length < MIN_CONTACTS) padded.push({ name: '', phone: '' });
     return padded;
   });
+
+  // null = not known yet (offline or still checking); the row is hidden.
+  const [emailVerified, setEmailVerified] = useState(auth.currentUser?.emailVerified ?? null);
+  const [sendingLink, setSendingLink] = useState(false);
+
+  // Re-check whenever Settings is opened: the student verifies by tapping a
+  // link in their mail app and then comes back here.
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      checkEmailVerified().then((verified) => {
+        if (!cancelled && verified !== null) setEmailVerified(verified);
+      });
+      return () => { cancelled = true; };
+    }, []),
+  );
+
+  const handleSendVerification = async () => {
+    setSendingLink(true);
+    try {
+      await sendVerificationEmail();
+      Alert.alert(
+        'Verification Email Sent',
+        `We sent a link to ${user?.email || 'your email address'}. Open it, then come back to this screen.`,
+      );
+    } catch (error) {
+      Alert.alert('Could Not Send Email', friendlyAuthError(error, 'Please try again in a few minutes.'));
+    } finally {
+      setSendingLink(false);
+    }
+  };
 
   const updateContact = (index, field, value) => {
     setContacts((prev) => {
@@ -234,6 +269,51 @@ const SettingsScreen = () => {
           </View>
         </View>
 
+        {/* Account */}
+        <Text style={styles.sectionTitle}>Account</Text>
+        <View style={styles.card}>
+          {emailVerified !== null && (
+            <View style={[styles.prefRow, styles.accountRowDivider]}>
+              <View style={styles.prefText}>
+                <Text style={styles.prefLabel}>
+                  {emailVerified ? 'Email verified' : 'Email not verified'}
+                </Text>
+                <Text style={styles.prefHint}>
+                  {emailVerified
+                    ? user?.email
+                    : 'Confirm your address so you can reset your password if you forget it.'}
+                </Text>
+              </View>
+              {!emailVerified && (
+                <TouchableOpacity
+                  onPress={handleSendVerification}
+                  disabled={sendingLink}
+                  accessibilityRole="button"
+                  accessibilityLabel="Send verification email"
+                >
+                  <Text style={styles.linkText}>{sendingLink ? 'Sending…' : 'Send link'}</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
+          <TouchableOpacity
+            style={[styles.accountRow, styles.accountRowDivider]}
+            onPress={() => navigation.navigate('ChangePassword')}
+            accessibilityRole="button"
+          >
+            <Text style={styles.prefLabel}>Change password</Text>
+            <Text style={styles.chevron}>›</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.accountRow}
+            onPress={() => navigation.navigate('DeleteAccount')}
+            accessibilityRole="button"
+          >
+            <Text style={[styles.prefLabel, { color: COLORS.danger }]}>Delete account</Text>
+            <Text style={[styles.chevron, { color: COLORS.danger }]}>›</Text>
+          </TouchableOpacity>
+        </View>
+
         {/* About */}
         <Text style={styles.sectionTitle}>About</Text>
         <View style={styles.card}>
@@ -308,6 +388,12 @@ const styles = StyleSheet.create({
   prefText: { flex: 1, marginRight: 12 },
   prefLabel: { fontSize: 15, color: COLORS.text },
   prefHint: { fontSize: 12, color: COLORS.textSecondary, marginTop: 2, lineHeight: 16 },
+  accountRow: {
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12,
+  },
+  accountRowDivider: { borderBottomWidth: 1, borderBottomColor: COLORS.border, paddingBottom: 12 },
+  linkText: { color: COLORS.primary, fontSize: 14, fontWeight: '600' },
+  chevron: { fontSize: 22, color: COLORS.grey },
   aboutText: { fontSize: 15, fontWeight: '600', color: COLORS.text },
   aboutSubtext: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4 },
   aboutVersion: { fontSize: 12, color: COLORS.grey, marginTop: 8 },
