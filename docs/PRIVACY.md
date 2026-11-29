@@ -9,7 +9,7 @@ of the Gweru campus. This notice explains what the app stores, who can see it an
 
 | Data | Why | Who can see it | Kept for |
 |---|---|---|---|
-| Account: name, university email, phone number, emergency contacts (name + phone) | To sign you in and to reach you or your contacts during an SOS | You; campus security and administrators | Until you ask for your account to be deleted |
+| Account: name, university email, phone number, emergency contacts (name + phone) | To sign you in and to reach you or your contacts during an SOS | You; campus security and administrators | Until you delete your account |
 | Incident reports: type, description, time, exact location | To let security respond and to build the campus heatmap | **Exact location and description: security and administrators only.** Other students see only zones of about 55 m that contain two or more reports from the last 90 days | Indefinitely, as anonymous statistics (reports are never linked to your account) |
 | SOS alerts: your name, phone, live location while the alert is active | To get help to you | Campus security and administrators | Alerts are closed when resolved and deleted 90 days later |
 | Approximate location (optional, off by default) | To warn you about serious incidents within 500 m | Nobody sees it. The server uses it only to pick who receives an alert | Deleted after 24 hours; stops immediately when you turn the setting off |
@@ -37,8 +37,10 @@ your identity and role. Security staff accounts are created by administrators on
 
 - Turn **Safety alerts** or **Share approximate location** on or off in Settings at any time.
 - Edit your name, phone number and emergency contacts in Settings.
-- To delete your account and personal data, email the address below. Anonymous incident statistics
-  are retained.
+- Delete your account in the app: **Settings → Account → Delete account**. This removes your name,
+  email, phone number, emergency contacts, notifications and shared location straight away, and
+  removes your name and phone number from past SOS alerts. If you cannot open the app, email the
+  address below and we will delete the account for you. Anonymous incident statistics are retained.
 
 ## Contact
 

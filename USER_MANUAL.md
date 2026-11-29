@@ -118,7 +118,7 @@ following procedure was used.
    - **Emergency Contacts:** the user entered the **name** and **phone
      number** of at least three trusted contacts who would receive an SMS
      alert during an SOS event.
-   - **Password:** at least six characters. Tapping the eye icon (👁)
+   - **Password:** at least eight characters. Tapping the eye icon (👁)
      toggled the password's visibility.
    - **Confirm Password:** the same password re-typed.
 3. If any field was invalid, a red error message appeared directly beneath
@@ -332,6 +332,17 @@ filter chips.
      while the application was open, so that the student could be
      warned about high-severity incidents within 500 m. The position
      was never shown to other students and was deleted after 24 hours.
+   - See whether their **email address was verified**. A verification
+     link was emailed at registration; **Send link** sent it again.
+     Verification was not required to use the application.
+   - **Change password**, by entering the current password and a new
+     one of at least eight characters.
+   - **Delete account**. After the student re-entered their password
+     and confirmed, the server removed their name, email, phone
+     number, emergency contacts, notifications and shared location,
+     removed their name and phone number from past SOS alerts, and
+     closed any open SOS alert. Anonymous incident reports were kept.
+     Security and administrator accounts could not be deleted this way.
    - **Sign out** of the application. Signing out ended the session on
      the device and stopped push notifications to it.
 

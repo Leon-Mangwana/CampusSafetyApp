@@ -1,5 +1,5 @@
 const request = require('supertest');
-const { setupApp } = require('./helpers/app');
+const { setupApp, token, iso } = require('./helpers/app');
 
 describe('auth routes', () => {
   let ctx;
@@ -8,7 +8,7 @@ describe('auth routes', () => {
   });
 
   describe('POST /api/auth/register', () => {
-    const valid = { email: 'new@msu.ac.zw', password: 'secret1', fullName: 'New Person', phone: '0771111111' };
+    const valid = { email: 'new@msu.ac.zw', password: 'secret12', fullName: 'New Person', phone: '0771111111' };
 
     it('creates a student and ignores a supplied role', async () => {
       const res = await request(ctx.app).post('/api/auth/register').send({ ...valid, role: 'admin' });
@@ -19,7 +19,7 @@ describe('auth routes', () => {
 
     it.each([
       ['bad email', { ...valid, email: 'nope' }],
-      ['short password', { ...valid, password: '123' }],
+      ['short password', { ...valid, password: '1234567' }],
       ['long password', { ...valid, password: 'x'.repeat(129) }],
       ['short name', { ...valid, fullName: 'A' }],
       ['bad phone', { ...valid, phone: '12' }],
@@ -117,6 +117,74 @@ describe('auth routes', () => {
 
       expect((await request(ctx.app).delete('/api/auth/location').set('Authorization', auth)).status).toBe(200);
       expect(ctx.db._get('presence/student1')).toBeNull();
+    });
+  });
+
+  describe('DELETE /api/auth/account', () => {
+    const nowSec = () => Math.floor(Date.now() / 1000);
+    const fresh = (uid, extra = {}) => `Bearer ${token(uid, { auth_time: nowSec() - 30, ...extra })}`;
+    const del = (authorization) =>
+      request(ctx.app).delete('/api/auth/account').set('Authorization', authorization);
+
+    it('requires a recent sign-in', async () => {
+      const noAuthTime = await del(`Bearer ${ctx.tokens.student1}`);
+      expect(noAuthTime.status).toBe(403);
+      expect(noAuthTime.body.code).toBe('reauth_required');
+      const stale = await del(`Bearer ${token('student1', { auth_time: nowSec() - 3600 })}`);
+      expect(stale.status).toBe(403);
+      expect(ctx.db._get('users/student1')).not.toBeNull();
+    });
+
+    it('refuses staff accounts', async () => {
+      const res = await del(fresh('officer1', { role: 'security' }));
+      expect(res.status).toBe(403);
+      expect(res.body.code).toBe('staff_account');
+      // Role is also resolved from the database when the token has no claim.
+      expect((await del(fresh('admin1'))).status).toBe(403);
+      expect(ctx.db._get('users/officer1')).not.toBeNull();
+      expect(ctx.db._get('users/admin1')).not.toBeNull();
+    });
+
+    it('removes personal data, scrubs SOS alerts and leaves other users alone', async () => {
+      ctx.db._set('presence', { student1: { lat: 1, lng: 1, updatedAt: iso() }, student2: { lat: 2, lng: 2, updatedAt: iso() } });
+      ctx.db._set('notifications', {
+        n1: { notificationId: 'n1', recipientId: 'student1', message: 'x', timestamp: iso() },
+        n2: { notificationId: 'n2', recipientId: 'student2', message: 'y', timestamp: iso() },
+      });
+      ctx.db._set('sosAlerts', {
+        open: { alertId: 'open', userId: 'student1', userName: 'Student One', userPhone: '0771234567', emergencyContacts: [{ name: 'Mum', phone: '0772000000' }], status: 'active', timestamp: iso(1000) },
+        old: { alertId: 'old', userId: 'student1', userName: 'Student One', userPhone: '0771234567', status: 'closed', timestamp: iso(5000) },
+        other: { alertId: 'other', userId: 'student2', userName: 'Student Two', userPhone: '0771234568', status: 'active', timestamp: iso(2000) },
+      });
+      ctx.db._set('incidents', { i1: { incidentId: 'i1', type: 'theft', timestamp: iso() } });
+      await ctx.auth.setCustomUserClaims('student1', {});
+
+      const res = await del(fresh('student1'));
+      expect(res.status).toBe(200);
+
+      expect(ctx.db._get('users/student1')).toBeNull();
+      expect(ctx.db._get('presence/student1')).toBeNull();
+      expect(ctx.db._get('notifications/n1')).toBeNull();
+      expect(ctx.auth._users.has('student1')).toBe(false);
+
+      const open = ctx.db._get('sosAlerts/open');
+      expect(open).toMatchObject({ status: 'closed', cancelledBy: 'user', userName: 'Deleted user' });
+      expect(open.userId).toBeUndefined();
+      expect(open.userPhone).toBeUndefined();
+      expect(open.emergencyContacts).toBeUndefined();
+      expect(ctx.db._get('sosAlerts/old/userName')).toBe('Deleted user');
+
+      expect(ctx.db._get('users/student2')).not.toBeNull();
+      expect(ctx.db._get('presence/student2')).not.toBeNull();
+      expect(ctx.db._get('notifications/n2')).not.toBeNull();
+      expect(ctx.db._get('sosAlerts/other')).toMatchObject({ userId: 'student2', userName: 'Student Two', status: 'active' });
+      expect(ctx.db._get('incidents/i1')).not.toBeNull();
+    });
+
+    it('still succeeds when the Firebase Auth user is already gone', async () => {
+      const res = await del(fresh('student2'));
+      expect(res.status).toBe(200);
+      expect(ctx.db._get('users/student2')).toBeNull();
     });
   });
 });

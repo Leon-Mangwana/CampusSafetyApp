@@ -1,6 +1,16 @@
-import { isValidEmail, isValidName, isValidPhone, isValidZimPhone } from '../validators';
+import {
+  isValidEmail, isValidName, isValidPhone, isValidZimPhone, passwordError, MIN_PASSWORD_LENGTH,
+} from '../validators';
 
 describe('validators', () => {
+  it('requires passwords of at least the minimum length', () => {
+    expect(MIN_PASSWORD_LENGTH).toBe(8);
+    expect(passwordError('')).toMatch(/required/);
+    expect(passwordError('1234567')).toMatch(/at least 8/);
+    expect(passwordError('12345678')).toBe('');
+    expect(passwordError('x'.repeat(129))).toMatch(/128/);
+  });
+
   it('validates emails', () => {
     expect(isValidEmail('student@msu.ac.zw')).toBe(true);
     expect(isValidEmail('bad@')).toBe(false);

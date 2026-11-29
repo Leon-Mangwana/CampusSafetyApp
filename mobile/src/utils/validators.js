@@ -42,3 +42,15 @@ export const isValidZimPhone = (value) => {
   if (digits.startsWith('0')) return digits.length === 10 && /^07[0-8]/.test(digits);
   return digits.length === 9 && /^7[0-8]/.test(digits);
 };
+
+// Passwords. Keep MIN_PASSWORD_LENGTH in step with the backend
+// (controllers/authController.js).
+export const MIN_PASSWORD_LENGTH = 8;
+
+/** Error message for a new password, or '' when it is acceptable. */
+export const passwordError = (value) => {
+  if (!value) return 'Password is required.';
+  if (value.length < MIN_PASSWORD_LENGTH) return `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
+  if (value.length > 128) return 'Password must be 128 characters or fewer.';
+  return '';
+};

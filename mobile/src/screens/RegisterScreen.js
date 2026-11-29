@@ -3,12 +3,14 @@ import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   KeyboardAvoidingView, Platform, ScrollView, Alert, ActivityIndicator,
 } from 'react-native';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
 import { auth } from '../services/firebase';
 import { COLORS } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
 import { registerUser } from '../services/api';
-import { isValidEmail, isValidName, isValidZimPhone } from '../utils/validators';
+import {
+  isValidEmail, isValidName, isValidZimPhone, passwordError, MIN_PASSWORD_LENGTH,
+} from '../utils/validators';
 import { friendlyAuthError } from '../utils/authErrors';
 import PasswordInput from '../components/PasswordInput';
 
@@ -35,12 +37,6 @@ const validateContactName = (value) => {
   if (!value.trim()) return 'Contact name is required.';
   if (/\d/.test(value)) return 'Contact name cannot contain numbers.';
   if (value.trim().length < 2) return 'Contact name is too short.';
-  return '';
-};
-
-const validatePassword = (value) => {
-  if (!value) return 'Password is required.';
-  if (value.length < 6) return 'Password must be at least 6 characters.';
   return '';
 };
 
@@ -79,7 +75,7 @@ const RegisterScreen = ({ navigation }) => {
       fullName: validateName(fullName),
       email: validateEmail(email),
       phone: validatePhone(phone),
-      password: validatePassword(password),
+      password: passwordError(password),
       confirmPassword:
         !confirmPassword ? 'Please confirm your password.' :
         confirmPassword !== password ? 'Passwords do not match.' : '',
@@ -123,6 +119,10 @@ const RegisterScreen = ({ navigation }) => {
 
       const userCredential = await signInWithEmailAndPassword(auth, trimmedEmail, password);
       const idToken = await userCredential.user.getIdToken();
+
+      // Ask the student to confirm the address. Not awaited and never fatal:
+      // the account works without it and the link can be re-sent in Settings.
+      sendEmailVerification(userCredential.user).catch(() => {});
 
       const userData = {
         uid: userCredential.user.uid,
@@ -254,7 +254,7 @@ const RegisterScreen = ({ navigation }) => {
 
           <Text style={styles.label}>Password *</Text>
           <PasswordInput
-            placeholder="Minimum 6 characters"
+            placeholder={`Minimum ${MIN_PASSWORD_LENGTH} characters`}
             placeholderTextColor={COLORS.grey}
             value={password}
             onChangeText={setPassword}

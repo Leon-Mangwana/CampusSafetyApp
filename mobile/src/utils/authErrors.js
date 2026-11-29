@@ -11,7 +11,7 @@ const FIREBASE_AUTH_MESSAGES = {
   'auth/invalid-login-credentials': 'Incorrect email or password.',
   'auth/user-disabled': 'This account has been disabled. Contact campus IT.',
   'auth/email-already-in-use': 'An account with this email already exists.',
-  'auth/weak-password': 'Password is too weak — please use at least 6 characters.',
+  'auth/weak-password': 'Password is too weak — please use at least 8 characters.',
   'auth/too-many-requests': 'Too many failed attempts. Please wait a few minutes and try again.',
   'auth/network-request-failed': 'Network error — check your internet connection.',
   'auth/operation-not-allowed': 'This sign-in method is not enabled.',
