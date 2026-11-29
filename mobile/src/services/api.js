@@ -115,6 +115,9 @@ export const getProfile = () => apiRequest('/auth/profile');
 export const updateProfile = (data) =>
   apiRequest('/auth/profile', { method: 'PUT', body: jsonBody(data) });
 
+/** Permanently delete the signed-in account. Needs a very recent sign-in. */
+export const deleteAccount = () => apiRequest('/auth/account', { method: 'DELETE' });
+
 export const updatePushToken = (pushToken) =>
   apiRequest('/auth/push-token', { method: 'PUT', body: jsonBody({ pushToken }) });
 
