@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — account requirements
+
+- Students can delete their own account from Settings (new `DELETE /api/auth/account`). It needs
+  the password again, removes the profile, presence and notifications, strips the name, phone and
+  contacts from that user's SOS alerts (closing any open one) and deletes the Firebase Auth user.
+  Staff accounts are refused and must be removed by an administrator.
+- Change password screen in Settings (current password required).
+- A verification email is sent at registration; Settings shows the status and can re-send the link.
+  Verification is not enforced anywhere.
+- Minimum password length raised from 6 to 8 for new registrations and password changes. Existing
+  passwords keep working.
+
 ## Unreleased — SOS trust
 
 - The student's SOS screen now follows the alert on the server (new `GET /api/sos/mine`): it shows
