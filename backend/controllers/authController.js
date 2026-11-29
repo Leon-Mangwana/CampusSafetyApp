@@ -1,5 +1,5 @@
 const { auth, db } = require('../config/firebase');
-const { VALID_ROLES } = require('../middleware/auth');
+const { VALID_ROLES, resolveRole, isStaff } = require('../middleware/auth');
 const { isEmail, isPhone, parseLatLng, requireString, optionalString } = require('../utils/validate');
 const log = require('../utils/logger');
 
@@ -8,6 +8,11 @@ const log = require('../utils/logger');
 const roundCoord = (n) => Number(n.toFixed(4));
 
 const MAX_EMERGENCY_CONTACTS = 5;
+const MIN_PASSWORD_LENGTH = 8;
+
+// Deleting an account needs a sign-in from the last few minutes, so a phone
+// left unlocked (or a leaked token) cannot be used to wipe someone's account.
+const RECENT_LOGIN_SECONDS = 10 * 60;
 
 // Validate & normalise an emergencyContacts array.
 // Each entry must have {name, phone}. Returns {valid, contacts|error}.
@@ -52,8 +57,8 @@ const register = async (req, res) => {
     if (!isEmail(email)) {
       return reject(400, 'A valid email address is required.');
     }
-    if (typeof password !== 'string' || password.length < 6 || password.length > 128) {
-      return reject(400, 'Password must be between 6 and 128 characters.');
+    if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH || password.length > 128) {
+      return reject(400, `Password must be between ${MIN_PASSWORD_LENGTH} and 128 characters.`);
     }
     const nameResult = requireString(fullName, { field: 'Full name', min: 2, max: 80 });
     if (nameResult.error) return reject(400, nameResult.error);
@@ -260,8 +265,80 @@ const updateUserRole = async (req, res) => {
   }
 };
 
+/**
+ * Delete the caller's own account and personal data.
+ *
+ * Removes the profile, presence record and in-app notifications, strips the
+ * caller's identity from their SOS alerts (closing any that are still open),
+ * then deletes the Firebase Auth user. Incident reports are not touched: they
+ * were never linked to an account. Staff accounts are removed by an
+ * administrator, not self-service, so a campus cannot lose its last admin.
+ */
+const deleteAccount = async (req, res) => {
+  try {
+    const uid = req.user.uid;
+
+    const authTime = Number(req.user.auth_time);
+    const age = Math.floor(Date.now() / 1000) - authTime;
+    if (!Number.isFinite(authTime) || age > RECENT_LOGIN_SECONDS) {
+      return res.status(403).json({
+        error: 'Please confirm your password again before deleting your account.',
+        code: 'reauth_required',
+      });
+    }
+
+    if (isStaff(await resolveRole(req.user))) {
+      return res.status(403).json({
+        error: 'Staff accounts can only be removed by an administrator.',
+        code: 'staff_account',
+      });
+    }
+
+    const now = new Date().toISOString();
+    const updates = {};
+
+    const sosSnap = await db.ref('sosAlerts').orderByChild('userId').equalTo(uid).once('value');
+    sosSnap.forEach((child) => {
+      const alert = child.val();
+      const base = `sosAlerts/${child.key}`;
+      updates[`${base}/userId`] = null;
+      updates[`${base}/userName`] = 'Deleted user';
+      updates[`${base}/userPhone`] = null;
+      updates[`${base}/emergencyContacts`] = null;
+      if (alert && alert.status !== 'closed') {
+        updates[`${base}/status`] = 'closed';
+        updates[`${base}/cancelledAt`] = now;
+        updates[`${base}/cancelledBy`] = 'user';
+      }
+    });
+
+    const noteSnap = await db.ref('notifications').orderByChild('recipientId').equalTo(uid).once('value');
+    noteSnap.forEach((child) => {
+      updates[`notifications/${child.key}`] = null;
+    });
+
+    updates[`presence/${uid}`] = null;
+    updates[`users/${uid}`] = null;
+
+    await db.ref().update(updates);
+
+    try {
+      await auth.deleteUser(uid);
+    } catch (error) {
+      if (error.code !== 'auth/user-not-found') throw error;
+    }
+    log.info('auth.account_deleted', { uid });
+
+    res.json({ message: 'Your account and personal data have been deleted.' });
+  } catch (error) {
+    log.error('auth.delete_account_failed', { err: error });
+    res.status(500).json({ error: 'Could not delete your account. Please try again.' });
+  }
+};
+
 module.exports = {
   register,
+  deleteAccount,
   getProfile,
   updateProfile,
   updatePushToken,
