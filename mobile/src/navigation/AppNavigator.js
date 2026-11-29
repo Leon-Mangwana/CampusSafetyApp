@@ -23,6 +23,8 @@ import SecurityDashboardScreen from '../screens/SecurityDashboardScreen';
 import MonthlyReportScreen from '../screens/MonthlyReportScreen';
 import EmergencyContactsScreen from '../screens/EmergencyContactsScreen';
 import SOSTrackerScreen from '../screens/SOSTrackerScreen';
+import ChangePasswordScreen from '../screens/ChangePasswordScreen';
+import DeleteAccountScreen from '../screens/DeleteAccountScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -122,6 +124,8 @@ function AppStack() {
       <Stack.Screen name="SOS" component={SOSScreen} />
       <Stack.Screen name="EmergencyContacts" component={EmergencyContactsScreen} />
       <Stack.Screen name="SafetyStats" component={SafetyStatsScreen} />
+      <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
+      <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
       {isSecurityOrAdmin && (
         <Stack.Screen name="SecurityDashboard" component={SecurityDashboardScreen} />
       )}
