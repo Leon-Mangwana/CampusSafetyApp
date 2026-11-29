@@ -49,6 +49,13 @@ export const AuthProvider = ({ children }) => {
     await clearLocal();
   }, [clearLocal]);
 
+  // End the local session without telling the server. Used after the account
+  // has been deleted, when there is no longer a profile to update.
+  const clearSession = useCallback(async () => {
+    try { await fbSignOut(auth); } catch { /* best effort */ }
+    await clearLocal();
+  }, [clearLocal]);
+
   const signIn = useCallback(async (authToken, userData) => {
     setToken(authToken);
     setUser(userData);
@@ -140,8 +147,8 @@ export const AuthProvider = ({ children }) => {
   }, [signOut]);
 
   const value = useMemo(
-    () => ({ user, token, loading, signIn, signOut, updateUser, refreshProfile }),
-    [user, token, loading, signIn, signOut, updateUser, refreshProfile],
+    () => ({ user, token, loading, signIn, signOut, clearSession, updateUser, refreshProfile }),
+    [user, token, loading, signIn, signOut, clearSession, updateUser, refreshProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
