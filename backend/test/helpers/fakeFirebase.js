@@ -3,7 +3,7 @@
 //   db.ref(path).once('value') / set / update / remove
 //   db.ref(path).orderByChild(k).equalTo(v) / startAt(v) / endAt(v) / limitToLast(n)
 //   db.ref().update({ 'a/b/c': value })  (multi-path update)
-//   auth.verifyIdToken / createUser / getUserByEmail / updateUser / setCustomUserClaims
+//   auth.verifyIdToken / createUser / getUserByEmail / updateUser / deleteUser / setCustomUserClaims
 //
 // Test ID tokens are JSON strings: '{"uid":"u1","role":"admin"}'.
 
@@ -147,6 +147,10 @@ const createFakeAuth = () => {
       if (!u) throw err('auth/user-not-found');
       Object.assign(u, patch);
       return u;
+    },
+    deleteUser: async (uid) => {
+      if (!users.has(uid)) throw err('auth/user-not-found');
+      users.delete(uid);
     },
     setCustomUserClaims: async (uid, claims) => {
       const u = users.get(uid) || { uid, customClaims: {} };
