@@ -3,19 +3,14 @@ import {
   View, Text, TouchableOpacity, StyleSheet, ScrollView, SafeAreaView,
 } from 'react-native';
 import { COLORS } from '../constants/theme';
+import ScreenHeader from '../components/ScreenHeader';
 import { EMERGENCY_DIRECTORY } from '../constants/emergencyNumbers';
 import { confirmAndDial } from '../utils/dial';
 
 const EmergencyContactsScreen = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back">
-          <Text style={styles.backText}>Back</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Emergency Numbers</Text>
-        <View style={styles.backButton} />
-      </View>
+      <ScreenHeader title="Emergency Numbers" color={COLORS.danger} onBack={() => navigation.goBack()} />
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.urgentBanner}>
@@ -67,16 +62,6 @@ const EmergencyContactsScreen = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
-  header: {
-    backgroundColor: COLORS.danger,
-    padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  backButton: { width: 60 },
-  backText: { color: COLORS.white, fontSize: 15, fontWeight: '600' },
-  headerTitle: { color: COLORS.white, fontSize: 18, fontWeight: '700' },
   content: { padding: 16, paddingBottom: 40 },
   urgentBanner: {
     backgroundColor: COLORS.dangerDark,
