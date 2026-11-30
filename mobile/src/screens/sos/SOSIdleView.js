@@ -4,13 +4,12 @@ import { COLORS } from '../../constants/theme';
 import { getSecurityNumber, getSecurityLabel, POLICE_NUMBER } from '../../constants/emergencyNumbers';
 import { dial } from '../../utils/dial';
 import ContactList from './ContactList';
+import ScreenHeader from '../../components/ScreenHeader';
 import { HOLD_MS } from './useSOS';
 
-const SOSIdleView = ({ user, holdProgress, gpsSignal, locationLine, onPressIn, onPressOut, onLongPress }) => (
+const SOSIdleView = ({ user, onBack, holdProgress, gpsSignal, locationLine, onPressIn, onPressOut, onLongPress }) => (
   <SafeAreaView style={styles.container}>
-    <View style={styles.header}>
-      <Text style={styles.headerTitle}>Emergency SOS</Text>
-    </View>
+    <ScreenHeader title="Emergency SOS" color={COLORS.danger} onBack={onBack} />
 
     <View style={styles.content}>
       <Text style={styles.title}>EMERGENCY SOS</Text>
@@ -59,8 +58,6 @@ const SOSIdleView = ({ user, holdProgress, gpsSignal, locationLine, onPressIn, o
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.white },
-  header: { backgroundColor: COLORS.danger, padding: 16, alignItems: 'center' },
-  headerTitle: { color: COLORS.white, fontSize: 18, fontWeight: '700' },
   content: { flex: 1, alignItems: 'center', padding: 24, paddingTop: 32 },
   title: { fontSize: 22, fontWeight: '700', color: COLORS.danger },
   subtitle: { fontSize: 14, color: COLORS.textSecondary, marginTop: 4 },

@@ -5,6 +5,7 @@ import { getSOSAlerts, resolveSOSAlert } from '../services/api';
 import { dial } from '../utils/dial';
 import { hasCoords, openInMaps } from '../utils/maps';
 import LeafletMap from '../components/LeafletMap';
+import ScreenHeader from '../components/ScreenHeader';
 import { usePolling } from '../hooks/usePolling';
 import { useNow, formatRelativeTime } from '../hooks/useRelativeTime';
 
@@ -73,13 +74,7 @@ const SOSTrackerScreen = ({ route, navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back">
-          <Text style={styles.backText}>Back</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Live SOS Tracker</Text>
-        <View style={styles.backBtn} />
-      </View>
+      <ScreenHeader title="Live SOS Tracker" color={COLORS.danger} onBack={() => navigation.goBack()} />
 
       <View style={[styles.infoBar, !isLive && styles.infoBarResolved]} accessibilityLiveRegion="polite">
         <View style={styles.liveRow}>
@@ -141,13 +136,6 @@ const SOSTrackerScreen = ({ route, navigation }) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
-  header: {
-    backgroundColor: COLORS.danger, padding: 14,
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-  },
-  backBtn: { width: 60 },
-  backText: { color: COLORS.white, fontSize: 15, fontWeight: '600' },
-  headerTitle: { color: COLORS.white, fontSize: 17, fontWeight: '700' },
   infoBar: {
     padding: 14,
     backgroundColor: '#FFEBEE',

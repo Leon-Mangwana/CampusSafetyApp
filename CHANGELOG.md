@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — navigation polish
+
+- Back buttons on Report Incident, Emergency SOS (idle and active) and Safety Statistics. Leaving
+  the active SOS screen does not cancel the alert.
+- New shared `ScreenHeader` component, also used by Emergency Numbers, Live SOS Tracker, Change
+  Password and Delete Account.
+- Bottom tabs use real icons (Ionicons) instead of the first letter of the label. Adds
+  `@expo/vector-icons` and `expo-font` as direct dependencies, so installed builds need a rebuild.
+
 ## Unreleased — account requirements
 
 - Students can delete their own account from Settings (new `DELETE /api/auth/account`). It needs

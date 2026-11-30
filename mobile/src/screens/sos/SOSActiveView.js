@@ -6,6 +6,7 @@ import { COLORS } from '../../constants/theme';
 import { getSecurityNumber, getSecurityLabel, POLICE_NUMBER } from '../../constants/emergencyNumbers';
 import { dial } from '../../utils/dial';
 import ContactList from './ContactList';
+import ScreenHeader from '../../components/ScreenHeader';
 
 // The headline only ever claims what the server has confirmed.
 const headlineFor = (backendStatus, responded) => {
@@ -15,7 +16,7 @@ const headlineFor = (backendStatus, responded) => {
 };
 
 const SOSActiveView = ({
-  user, backendStatus, serverStatus, locationLine, onRetry, onCancel, onTextContacts,
+  user, onBack, backendStatus, serverStatus, locationLine, onRetry, onCancel, onTextContacts,
 }) => {
   const responded = backendStatus === 'notified' && serverStatus === 'responded';
   const hasContacts = Array.isArray(user?.emergencyContacts) && user.emergencyContacts.length > 0;
@@ -34,6 +35,8 @@ const SOSActiveView = ({
 
   return (
     <SafeAreaView style={styles.container}>
+      {/* Going back does not cancel the alert; it stays active until cancelled below. */}
+      <ScreenHeader title="Emergency SOS" color={COLORS.dangerDark} onBack={onBack} />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <Text style={styles.title}>SOS ACTIVE</Text>
       <Text style={styles.subtitle} accessibilityLiveRegion="polite">{headlineFor(backendStatus, responded)}</Text>
@@ -113,7 +116,7 @@ const SOSActiveView = ({
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.dangerDark },
   scroll: { paddingBottom: 32 },
-  title: { fontSize: 28, fontWeight: '800', color: COLORS.white, textAlign: 'center', marginTop: 40 },
+  title: { fontSize: 28, fontWeight: '800', color: COLORS.white, textAlign: 'center', marginTop: 16 },
   subtitle: { fontSize: 16, color: 'rgba(255,255,255,0.8)', textAlign: 'center', marginTop: 4 },
   circle: {
     width: 160, height: 160, borderRadius: 80, backgroundColor: 'rgba(255,255,255,0.2)',

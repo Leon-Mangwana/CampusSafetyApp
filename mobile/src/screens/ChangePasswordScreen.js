@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { COLORS } from '../constants/theme';
 import PasswordInput from '../components/PasswordInput';
+import ScreenHeader from '../components/ScreenHeader';
 import { changePassword } from '../services/account';
 import { passwordError, MIN_PASSWORD_LENGTH } from '../utils/validators';
 import { friendlyAuthError } from '../utils/authErrors';
@@ -46,13 +47,7 @@ const ChangePasswordScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back">
-          <Text style={styles.backText}>Back</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Change Password</Text>
-        <View style={styles.backButton} />
-      </View>
+      <ScreenHeader title="Change Password" onBack={() => navigation.goBack()} />
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -110,13 +105,6 @@ const ChangePasswordScreen = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
-  header: {
-    backgroundColor: COLORS.primary, padding: 16,
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-  },
-  backButton: { width: 60 },
-  backText: { color: COLORS.white, fontSize: 15, fontWeight: '600' },
-  headerTitle: { color: COLORS.white, fontSize: 18, fontWeight: '700' },
   content: { padding: 20, paddingBottom: 40 },
   label: { fontSize: 14, fontWeight: '600', color: COLORS.text, marginTop: 16, marginBottom: 8 },
   inputError: { borderColor: COLORS.danger, borderWidth: 1.5 },

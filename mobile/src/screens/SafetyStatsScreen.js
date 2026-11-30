@@ -6,6 +6,7 @@ import { COLORS } from '../constants/theme';
 import { getIncidentStats } from '../services/api';
 import { usePolling } from '../hooks/usePolling';
 import ErrorState from '../components/ErrorState';
+import ScreenHeader from '../components/ScreenHeader';
 import PlaceLabel from '../components/PlaceLabel';
 
 // Statistics change slowly; refresh on focus and every two minutes.
@@ -47,9 +48,7 @@ const SafetyStatsScreen = ({ navigation }) => {
   };
 
   const Header = () => (
-    <View style={styles.header}>
-      <Text style={styles.headerTitle}>Safety Statistics</Text>
-    </View>
+    <ScreenHeader title="Safety Statistics" onBack={() => navigation.goBack()} />
   );
 
   if (loading) {
@@ -170,8 +169,6 @@ const SafetyStatsScreen = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
-  header: { backgroundColor: COLORS.primary, padding: 16, alignItems: 'center' },
-  headerTitle: { color: COLORS.white, fontSize: 18, fontWeight: '700' },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   content: { padding: 16, paddingBottom: 32 },
   windowNote: { fontSize: 12, color: COLORS.textSecondary, marginBottom: 8, textAlign: 'right' },
