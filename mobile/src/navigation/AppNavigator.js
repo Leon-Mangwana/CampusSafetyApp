@@ -1,8 +1,9 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Text, View, StyleSheet, ActivityIndicator } from 'react-native';
+import { Text, View, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { COLORS } from '../constants/theme';
 
@@ -29,30 +30,23 @@ import DeleteAccountScreen from '../screens/DeleteAccountScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-const TabIcon = ({ label, color }) => (
-  <View style={tabStyles.iconContainer} accessibilityElementsHidden importantForAccessibility="no">
-    <Text style={[tabStyles.iconText, { color }]}>{label.charAt(0)}</Text>
-  </View>
-);
+// Ionicons name per tab label. The selected tab uses the filled glyph and the
+// others the "-outline" one, so the active tab reads without relying on colour.
+const TAB_ICONS = {
+  Home: 'home',
+  Dashboard: 'shield-checkmark',
+  Reports: 'bar-chart',
+  Map: 'map',
+  Alerts: 'notifications',
+  Settings: 'settings',
+};
 
 const tabOptions = (label) => ({
   tabBarLabel: label,
   tabBarAccessibilityLabel: `${label} tab`,
-  tabBarIcon: ({ color }) => <TabIcon label={label} color={color} />,
-});
-
-const tabStyles = StyleSheet.create({
-  iconContainer: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconText: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
+  tabBarIcon: ({ color, focused }) => (
+    <Ionicons name={focused ? TAB_ICONS[label] : `${TAB_ICONS[label]}-outline`} size={22} color={color} />
+  ),
 });
 
 function MainTabs() {
