@@ -4,7 +4,7 @@ import { useSOSContext } from '../context/SOSContext';
 import SOSIdleView from './sos/SOSIdleView';
 import SOSActiveView from './sos/SOSActiveView';
 
-const SOSScreen = () => {
+const SOSScreen = ({ navigation }) => {
   const { user } = useAuth();
   const sos = useSOSContext();
   const { refreshLocation } = sos;
@@ -23,6 +23,7 @@ const SOSScreen = () => {
     return (
       <SOSActiveView
         user={user}
+        onBack={() => navigation.goBack()}
         backendStatus={sos.backendStatus}
         serverStatus={sos.serverStatus}
         locationLine={locationLine}
@@ -36,6 +37,7 @@ const SOSScreen = () => {
   return (
     <SOSIdleView
       user={user}
+      onBack={() => navigation.goBack()}
       holdProgress={sos.holdProgress}
       gpsSignal={sos.gpsSignal}
       locationLine={locationLine}
