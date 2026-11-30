@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { COLORS } from '../constants/theme';
 import PasswordInput from '../components/PasswordInput';
+import ScreenHeader from '../components/ScreenHeader';
 import { useAuth } from '../context/AuthContext';
 import { deleteMyAccount } from '../services/account';
 import { friendlyAuthError } from '../utils/authErrors';
@@ -59,13 +60,7 @@ const DeleteAccountScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back">
-          <Text style={styles.backText}>Back</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Delete Account</Text>
-        <View style={styles.backButton} />
-      </View>
+      <ScreenHeader title="Delete Account" color={COLORS.danger} onBack={() => navigation.goBack()} />
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -128,13 +123,6 @@ const DeleteAccountScreen = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
-  header: {
-    backgroundColor: COLORS.danger, padding: 16,
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-  },
-  backButton: { width: 60 },
-  backText: { color: COLORS.white, fontSize: 15, fontWeight: '600' },
-  headerTitle: { color: COLORS.white, fontSize: 18, fontWeight: '700' },
   content: { padding: 20, paddingBottom: 40 },
   card: {
     backgroundColor: COLORS.white, borderRadius: 12, padding: 16,
