@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import * as Location from 'expo-location';
 import { COLORS, INCIDENT_TYPES, SEVERITY_LEVELS } from '../constants/theme';
+import ScreenHeader from '../components/ScreenHeader';
 import { submitIncidentReport } from '../services/api';
 import { classifySeverity, isLikelyEnglish, seemsLikeIncidentDescription } from '../utils/severityClassifier';
 
@@ -116,9 +117,7 @@ const ReportIncidentScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Report Incident</Text>
-      </View>
+      <ScreenHeader title="Report Incident" onBack={() => navigation.goBack()} />
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.sectionTitle}>Report an Incident</Text>
@@ -239,12 +238,6 @@ const ReportIncidentScreen = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.white },
-  header: {
-    backgroundColor: COLORS.primary,
-    padding: 16,
-    alignItems: 'center',
-  },
-  headerTitle: { color: COLORS.white, fontSize: 18, fontWeight: '700' },
   content: { padding: 20, paddingBottom: 40 },
   sectionTitle: { fontSize: 20, fontWeight: '700', color: COLORS.text },
   anonymousNote: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4, marginBottom: 20 },
