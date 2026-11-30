@@ -42,7 +42,8 @@
           "color": "#D32F2F",
           "defaultChannel": "default"
         }
-      ]
+      ],
+      "expo-font"
     ],
     "extra": {
       "eas": {
