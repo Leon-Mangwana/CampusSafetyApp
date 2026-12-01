@@ -111,6 +111,20 @@ const HomeScreen = ({ navigation }) => {
           </TouchableOpacity>
         </View>
 
+        <TouchableOpacity
+          style={styles.myReportsCard}
+          onPress={() => navigation.navigate('MyReports')}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel="My reports. See what happened to reports you sent."
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={styles.resourceTitle}>My Reports</Text>
+            <Text style={styles.resourceDesc}>See what happened to reports you sent</Text>
+          </View>
+          <Text style={styles.myReportsArrow}>›</Text>
+        </TouchableOpacity>
+
         {/* Resources */}
         <Text style={styles.sectionTitle}>Resources</Text>
         <View style={styles.row}>
@@ -229,6 +243,13 @@ const styles = StyleSheet.create({
   actionTitle: { color: COLORS.white, fontSize: 16, fontWeight: '700', marginTop: 6 },
   actionDesc: { color: 'rgba(255,255,255,0.85)', fontSize: 12, marginTop: 6, lineHeight: 16 },
 
+  myReportsCard: {
+    flexDirection: 'row', alignItems: 'center',
+    marginHorizontal: 16, marginTop: 12, borderRadius: 14,
+    paddingHorizontal: 16, paddingBottom: 14, paddingTop: 2, backgroundColor: COLORS.white,
+    elevation: 1, borderWidth: 1, borderColor: COLORS.border,
+  },
+  myReportsArrow: { color: COLORS.grey, fontSize: 28, fontWeight: '300', marginLeft: 8 },
   resourceCard: {
     flex: 1, marginHorizontal: 6, borderRadius: 14,
     padding: 16, backgroundColor: COLORS.white,
