@@ -18,6 +18,11 @@ of the Gweru campus. This notice explains what the app stores, who can see it an
 
 Incident reports are **anonymous**: the app does not store who submitted a report.
 
+So that you can still follow your own reports, the app keeps a list of the reports sent from your
+phone (their reference, type and time — not the description) **on that phone only**. The "My
+Reports" screen uses those references to ask the server for each report's progress. The list is
+removed when you delete your account or uninstall the app.
+
 ## What we do not do
 
 - We do not track your location in the background. Approximate location sharing works only while
