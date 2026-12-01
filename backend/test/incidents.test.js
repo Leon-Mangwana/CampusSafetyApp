@@ -34,6 +34,7 @@ describe('incident routes', () => {
         { ...body, description: 'x'.repeat(1001) },
         { ...body, latitude: 'abc' },
         { ...body, latitude: undefined, longitude: undefined },
+        { ...body, locationSource: 'guess' },
       ];
       for (const c of cases) {
         expect((await request(ctx.app).post('/api/incidents').set('Authorization', as('student1')).send(c)).status).toBe(400);
@@ -49,6 +50,31 @@ describe('incident routes', () => {
       expect(stored.severity).toBe(res.body.severity);
       expect(stored.userId).toBeNull();
       expect(stored).not.toHaveProperty('imageUrl');
+      expect(stored.severitySource).toBe('text');
+      expect(stored.locationSource).toBe('gps');
+    });
+
+    it('accepts a location picked on the map', async () => {
+      const res = await request(ctx.app).post('/api/incidents').set('Authorization', as('student1'))
+        .send({ ...body, locationSource: 'manual' });
+      expect(res.status).toBe(201);
+      expect(ctx.db._get(`incidents/${res.body.incidentId}`).locationSource).toBe('manual');
+    });
+
+    it('accepts non-English text, takes severity from the type and never alerts nearby students', async () => {
+      ctx.sentPush.length = 0;
+      const shona = 'Ndarohwa nemunhu ane banga pedyo nehositeri manheru ano.';
+      const res = await request(ctx.app).post('/api/incidents').set('Authorization', as('student1'))
+        .send({ ...body, type: 'assault', description: shona, latitude: -19.5176, longitude: 29.8331 });
+      expect(res.status).toBe(201);
+      expect(res.body.severity).toBe('medium');
+      expect(ctx.db._get(`incidents/${res.body.incidentId}`).severitySource).toBe('type');
+      expect(ctx.sentPush.some((m) => m.data.type === 'incident')).toBe(true);
+      expect(ctx.sentPush.some((m) => m.data.type === 'nearby')).toBe(false);
+
+      const low = await request(ctx.app).post('/api/incidents').set('Authorization', as('student1'))
+        .send({ ...body, type: 'vandalism', description: shona });
+      expect(low.body.severity).toBe('low');
     });
 
     it('notifies officers and, for high severity, only fresh nearby presence', async () => {
@@ -69,6 +95,37 @@ describe('incident routes', () => {
       }
       expect((await request(ctx.app).post('/api/incidents').set('Authorization', as('student1')).send(body)).status).toBe(429);
       expect((await request(ctx.app).post('/api/incidents').set('Authorization', as('student2')).send(body)).status).toBe(201);
+    });
+  });
+
+  describe('POST /api/incidents/lookup', () => {
+    const post = (who, payload) =>
+      request(ctx.app).post('/api/incidents/lookup').set('Authorization', as(who)).send(payload);
+
+    it('returns status for known IDs without description or coordinates', async () => {
+      const created = await request(ctx.app).post('/api/incidents').set('Authorization', as('student1'))
+        .send({ type: 'theft', description: 'My bag was stolen near the library.', latitude: -19.5, longitude: 29.8 });
+      const id = created.body.incidentId;
+      await request(ctx.app).put(`/api/incidents/${id}/status`).set('Authorization', as('officer1')).send({ status: 'active' });
+
+      const gone = '00000000-0000-4000-8000-000000000000';
+      const res = await post('student1', { ids: [id, id, gone] });
+      expect(res.status).toBe(200);
+      expect(res.body.reports).toHaveLength(1);
+      expect(res.body.reports[0]).toEqual({
+        incidentId: id, type: 'theft', severity: 'medium', status: 'active',
+        timestamp: expect.any(String), updatedAt: expect.any(String),
+      });
+    });
+
+    it('rejects malformed requests and needs a signed-in user', async () => {
+      expect((await post('student1', {})).status).toBe(400);
+      expect((await post('student1', { ids: ['a'] })).status).toBe(400);
+      expect((await post('student1', { ids: ['../users/student2'] })).status).toBe(400);
+      const many = Array.from({ length: 51 }, () => '00000000-0000-4000-8000-000000000000');
+      expect((await post('student1', { ids: many })).status).toBe(400);
+      expect((await post('student1', { ids: [] })).body.reports).toEqual([]);
+      expect((await request(ctx.app).post('/api/incidents/lookup').send({ ids: [] })).status).toBe(401);
     });
   });
 
@@ -149,7 +206,8 @@ describe('incident routes', () => {
   describe('GET /api/incidents/report/monthly', () => {
     it('is staff only and reports this month', async () => {
       expect((await request(ctx.app).get('/api/incidents/report/monthly').set('Authorization', as('student1'))).status).toBe(403);
-      const d = new Date();
+      // The month of the newest seeded incident; "today" has none on the 1st.
+      const d = new Date(iso(DAY));
       const res = await request(ctx.app)
         .get(`/api/incidents/report/monthly?month=${d.getMonth() + 1}&year=${d.getFullYear()}`)
         .set('Authorization', as('officer1'));
