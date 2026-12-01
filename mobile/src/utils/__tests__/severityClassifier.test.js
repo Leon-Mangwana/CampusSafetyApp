@@ -1,4 +1,6 @@
-import { classifySeverity, isLikelyEnglish, seemsLikeIncidentDescription } from '../severityClassifier';
+import {
+  classifySeverity, isLikelyEnglish, seemsLikeIncidentDescription, severityForReport,
+} from '../severityClassifier';
 
 describe('severityClassifier (mobile copy)', () => {
   it('forces off-topic text to low regardless of type', () => {
@@ -26,5 +28,12 @@ describe('severityClassifier (mobile copy)', () => {
     expect(isLikelyEnglish('ndakaona munhu achityora hwindo')).toBe(false);
     expect(seemsLikeIncidentDescription('la la la la la la')).toBe(false);
     expect(seemsLikeIncidentDescription('I heard screaming near the lab')).toBe(true);
+  });
+
+  it('falls back to the type, capped at medium, for text it cannot read', () => {
+    expect(severityForReport('Someone stole my laptop from the library', 'theft'))
+      .toEqual({ severity: 'medium', source: 'text' });
+    expect(severityForReport('ndakaona munhu achityora hwindo', 'assault')).toEqual({ severity: 'medium', source: 'type' });
+    expect(severityForReport('ndakaona munhu achityora hwindo', 'other')).toEqual({ severity: 'low', source: 'type' });
   });
 });
