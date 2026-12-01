@@ -16,6 +16,14 @@ const IncidentCard = ({ incident, onStatus, onDelete }) => (
     </View>
     <Text style={styles.desc} numberOfLines={3}>{incident.description}</Text>
     <PlaceLabel latitude={incident.latitude} longitude={incident.longitude} />
+    {incident.severitySource === 'type' && (
+      <Text style={styles.note}>
+        Not written in English — severity was set from the incident type. Read the description.
+      </Text>
+    )}
+    {incident.locationSource === 'manual' && (
+      <Text style={styles.note}>Location was chosen on a map by the reporter, not taken from GPS.</Text>
+    )}
     <View style={styles.footer}>
       <Text style={styles.time}>{new Date(incident.timestamp).toLocaleString()}</Text>
       <StatusBadge status={incident.status} />
@@ -62,6 +70,7 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   type: { fontSize: 15, fontWeight: '600', color: COLORS.text },
   desc: { fontSize: 13, color: COLORS.textSecondary, marginTop: 6 },
+  note: { fontSize: 12, color: COLORS.warning, fontWeight: '600', marginTop: 6 },
   footer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
   time: { fontSize: 12, color: COLORS.grey },
   actionRow: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 10, gap: 8 },
