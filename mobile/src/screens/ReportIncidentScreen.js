@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   ScrollView, Alert, ActivityIndicator, SafeAreaView,
@@ -6,8 +6,11 @@ import {
 import * as Location from 'expo-location';
 import { COLORS, INCIDENT_TYPES, SEVERITY_LEVELS } from '../constants/theme';
 import ScreenHeader from '../components/ScreenHeader';
+import LocationPickerModal from '../components/LocationPickerModal';
+import { useAuth } from '../context/AuthContext';
 import { submitIncidentReport } from '../services/api';
-import { classifySeverity, isLikelyEnglish, seemsLikeIncidentDescription } from '../utils/severityClassifier';
+import { addMyReport } from '../services/myReports';
+import { severityForReport, isLikelyEnglish, seemsLikeIncidentDescription } from '../utils/severityClassifier';
 
 // Short rationale shown next to the auto-detected severity so the reporter
 // understands what the system inferred.
@@ -20,17 +23,23 @@ const SEVERITY_HINTS = {
 const SEVERITY_LABEL = { low: 'Low', medium: 'Medium', high: 'High' };
 
 const ReportIncidentScreen = ({ navigation }) => {
+  const { user } = useAuth();
   const [incidentType, setIncidentType] = useState('');
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState(null);
+  // 'gps' = from the phone, 'manual' = chosen on the map, null = none yet.
+  const [locationSource, setLocationSource] = useState(null);
   const [locationText, setLocationText] = useState('Detecting location...');
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  // A slow GPS fix must not overwrite a spot the reporter has since chosen.
+  const manualRef = useRef(false);
 
   // Severity is derived, never picked by the student. It updates live as the
   // user types or changes incident type. We still show it so the reporter
   // can see how the system read their report.
-  const severity = useMemo(
-    () => classifySeverity(description, incidentType),
+  const { severity, source: severitySource } = useMemo(
+    () => severityForReport(description, incidentType),
     [description, incidentType]
   );
   const severityColor = useMemo(() => {
@@ -43,32 +52,50 @@ const ReportIncidentScreen = ({ navigation }) => {
     () => seemsLikeIncidentDescription(description),
     [description]
   );
-  const showLanguageError = hasEnoughText && !isEnglish;
-  // Only show the off-topic warning when the text *is* English — otherwise
-  // the language error is the more important problem to fix first.
+  // Other languages are accepted (people report in the language they think
+  // in when frightened); the reporter is just told what that changes.
+  const showLanguageNote = hasEnoughText && !isEnglish;
+  // The off-topic check only understands English.
   const showOffTopicWarning = hasEnoughText && isEnglish && !looksLikeIncident;
-  // The severity badge is only meaningful for a valid English on-topic
-  // description; otherwise grey it out.
-  const severityIsValid = hasEnoughText && isEnglish;
+  const severityIsValid = hasEnoughText && (isEnglish || !!incidentType);
 
   useEffect(() => {
-    getLocation();
+    getLocation(false);
   }, []);
 
-  const getLocation = async () => {
+  // `userAsked` is true when the reporter pressed "Use my location", which
+  // replaces a spot chosen on the map; the automatic attempt on open does not.
+  const getLocation = async (userAsked) => {
+    if (userAsked) {
+      manualRef.current = false;
+      setLocation(null);
+      setLocationSource(null);
+      setLocationText('Detecting location...');
+    }
+    const fail = (message) => { if (!manualRef.current) setLocationText(message); };
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        setLocationText('Location permission denied');
+        fail('Location permission is off. Choose the place on the map instead.');
         return;
       }
       const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-      setLocation(loc.coords);
+      if (manualRef.current) return;
+      setLocation({ latitude: loc.coords.latitude, longitude: loc.coords.longitude });
+      setLocationSource('gps');
       const acc = Number.isFinite(loc.coords.accuracy) ? ` (accurate to ±${Math.round(loc.coords.accuracy)} m)` : '';
-      setLocationText(`Location captured${acc}`);
+      setLocationText(`Using your current location${acc}`);
     } catch (error) {
-      setLocationText('Unable to get location');
+      fail('Could not get your location. Choose the place on the map instead.');
     }
+  };
+
+  const handlePicked = (coords) => {
+    manualRef.current = true;
+    setLocation(coords);
+    setLocationSource('manual');
+    setLocationText('Using the place you chose on the map');
+    setPickerOpen(false);
   };
 
   const handleSubmit = async () => {
@@ -80,15 +107,15 @@ const ReportIncidentScreen = ({ navigation }) => {
       Alert.alert('Error', 'Please provide a description (at least 10 characters).');
       return;
     }
-    if (!isLikelyEnglish(description)) {
-      Alert.alert(
-        'Description must be in English',
-        'Please write your incident description in English so the system can classify it correctly and so security staff can act on it quickly.'
-      );
-      return;
-    }
     if (!location) {
-      Alert.alert('Error', 'GPS location is required. Please enable location services.');
+      Alert.alert(
+        'Where Did It Happen?',
+        'Your location is not available. Choose the place on the map so security knows where to go.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Choose on Map', onPress: () => setPickerOpen(true) },
+        ]
+      );
       return;
     }
 
@@ -96,17 +123,29 @@ const ReportIncidentScreen = ({ navigation }) => {
     try {
       // Severity is recomputed on the server from the same classifier; the
       // on-screen badge is a preview only.
-      await submitIncidentReport({
+      const result = await submitIncidentReport({
         type: incidentType,
         description: description.trim(),
         latitude: location.latitude,
         longitude: location.longitude,
+        locationSource: locationSource || 'gps',
+      });
+
+      // Remember the ID on this phone only, so the status can be shown under
+      // "My Reports" without the server knowing who sent the report.
+      await addMyReport(user?.uid, {
+        incidentId: result?.incidentId,
+        type: incidentType,
+        timestamp: new Date().toISOString(),
       });
 
       Alert.alert(
         'Report Submitted',
-        'Your incident report has been submitted anonymously. Thank you for helping keep the campus safe.',
-        [{ text: 'OK', onPress: () => navigation.goBack() }]
+        'Your incident report has been submitted anonymously. You can follow its progress under My Reports.',
+        [
+          { text: 'View My Reports', onPress: () => navigation.replace('MyReports') },
+          { text: 'Done', style: 'cancel', onPress: () => navigation.goBack() },
+        ]
       );
     } catch (error) {
       Alert.alert('Error', error.message || 'Failed to submit report. Please try again.');
@@ -151,10 +190,10 @@ const ReportIncidentScreen = ({ navigation }) => {
             detected severity) */}
         <Text style={styles.label}>Description *</Text>
         <Text style={styles.severityHelp}>
-          Describe what happened in English — the system will classify the severity for you.
+          Describe what happened. English is best — the app uses it to work out the severity for you.
         </Text>
         <TextInput
-          style={[styles.textArea, showLanguageError && styles.textAreaError]}
+          style={styles.textArea}
           placeholder="e.g. I saw someone breaking a window at the library entrance..."
           placeholderTextColor={COLORS.grey}
           value={description}
@@ -163,10 +202,14 @@ const ReportIncidentScreen = ({ navigation }) => {
           numberOfLines={4}
           textAlignVertical="top"
         />
-        {showLanguageError && (
-          <Text style={styles.languageError}>
-            ⚠ Please use English language only.
-          </Text>
+        {showLanguageNote && (
+          <View style={styles.offTopicBanner} accessibilityLiveRegion="polite">
+            <Text style={styles.offTopicText}>
+              This doesn't look like English. You can still send it and security will read it, but
+              the app can't work out the severity from the text, so it is set from the incident
+              type you picked.
+            </Text>
+          </View>
         )}
 
         {/* Auto-detected severity (read-only) */}
@@ -185,14 +228,16 @@ const ReportIncidentScreen = ({ navigation }) => {
             <Text style={[styles.severityBadgeText, { color: severityIsValid ? severityColor : COLORS.textSecondary }]}>
               {!hasEnoughText
                 ? 'Awaiting description...'
-                : !isEnglish
-                  ? 'Awaiting English description...'
+                : !severityIsValid
+                  ? 'Pick an incident type...'
                   : SEVERITY_LABEL[severity]}
             </Text>
             <Text style={styles.severityBadgeHint}>
-              {severityIsValid
-                ? SEVERITY_HINTS[severity]
-                : 'Severity is auto-detected once a valid English description is provided.'}
+              {!severityIsValid
+                ? 'Severity is worked out once you have described what happened.'
+                : severitySource === 'type'
+                  ? 'Set from the incident type — security will read your description'
+                  : SEVERITY_HINTS[severity]}
             </Text>
           </View>
         </View>
@@ -208,13 +253,31 @@ const ReportIncidentScreen = ({ navigation }) => {
         )}
 
         {/* Location */}
-        <Text style={styles.label}>Location</Text>
+        <Text style={styles.label}>Location *</Text>
         <View style={styles.locationBox}>
-          <Text style={styles.locationText}>{locationText}</Text>
-          <TouchableOpacity onPress={getLocation} accessibilityRole="button" accessibilityLabel="Refresh location">
-            <Text style={styles.refreshLocation}>Refresh</Text>
-          </TouchableOpacity>
+          <Text style={styles.locationText} accessibilityLiveRegion="polite">{locationText}</Text>
+          <View style={styles.locationActions}>
+            <TouchableOpacity
+              style={styles.locationButton}
+              onPress={() => getLocation(true)}
+              accessibilityRole="button"
+            >
+              <Text style={styles.locationButtonText}>Use My Location</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.locationButton}
+              onPress={() => setPickerOpen(true)}
+              accessibilityRole="button"
+            >
+              <Text style={styles.locationButtonText}>
+                {locationSource === 'manual' ? 'Change on Map' : 'Choose on Map'}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
+        <Text style={styles.privacyNote}>
+          Somewhere else now? Choose the place where it happened on the map.
+        </Text>
         <Text style={styles.privacyNote}>
           Your exact position is only visible to campus security. Students see hotspots aggregated to roughly 55 m.
         </Text>
@@ -232,6 +295,14 @@ const ReportIncidentScreen = ({ navigation }) => {
           )}
         </TouchableOpacity>
       </ScrollView>
+
+      <LocationPickerModal
+        visible={pickerOpen}
+        initial={location}
+        initialIsPick={locationSource === 'manual'}
+        onCancel={() => setPickerOpen(false)}
+        onConfirm={handlePicked}
+      />
     </SafeAreaView>
   );
 };
@@ -283,29 +354,21 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.greyLight,
     color: COLORS.text,
   },
-  textAreaError: {
-    borderColor: COLORS.danger,
-    borderWidth: 1.5,
-  },
-  languageError: {
-    color: COLORS.danger,
-    fontSize: 13,
-    fontWeight: '600',
-    marginTop: 6,
-  },
   locationBox: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
     borderWidth: 1,
     borderColor: COLORS.border,
     borderRadius: 8,
     padding: 14,
     backgroundColor: COLORS.greyLight,
   },
-  locationText: { fontSize: 13, color: COLORS.textSecondary },
+  locationText: { fontSize: 13, color: COLORS.text },
+  locationActions: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  locationButton: {
+    flex: 1, borderWidth: 1.5, borderColor: COLORS.primary, borderRadius: 8,
+    paddingVertical: 10, alignItems: 'center', backgroundColor: COLORS.white,
+  },
+  locationButtonText: { fontSize: 13, color: COLORS.primary, fontWeight: '600' },
   privacyNote: { fontSize: 11, color: COLORS.textSecondary, marginTop: 6, lineHeight: 15 },
-  refreshLocation: { fontSize: 13, color: COLORS.primary, fontWeight: '600' },
   submitButton: {
     backgroundColor: COLORS.primary,
     borderRadius: 8,
