@@ -28,7 +28,7 @@ const PALETTE = {
   grey: COLORS.grey,
 };
 
-const buildHtml = ({ latitude, longitude, zoom, landmarks }) => `
+const buildHtml = ({ latitude, longitude, zoom, landmarks, pickable }) => `
 <!DOCTYPE html>
 <html>
 <head>
@@ -117,6 +117,25 @@ const buildHtml = ({ latitude, longitude, zoom, landmarks }) => `
       map.setView(ll, map.getZoom(), { animate: true });
     };
 
+    // Tap-to-choose marker (report screen's location picker).
+    var pickMarker = null;
+    var setPick = function (lat, lng) {
+      if (pickMarker) pickMarker.setLatLng([lat, lng]);
+      else pickMarker = L.circleMarker([lat, lng], { radius: 11, color: '#fff', fillColor: P.danger, fillOpacity: 1, weight: 3 }).addTo(map);
+    };
+    var emit = function (obj) {
+      var s = JSON.stringify(obj);
+      if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(s);
+      else if (window.parent && window.parent !== window) window.parent.postMessage(s, '*');
+    };
+    if (${pickable ? 'true' : 'false'}) {
+      map.on('click', function (e) {
+        var ll = e.latlng.wrap();
+        setPick(ll.lat, ll.lng);
+        emit({ type: 'pick', latitude: ll.lat, longitude: ll.lng });
+      });
+    }
+
     window.handleMessage = function (raw) {
       try {
         var msg = typeof raw === 'string' ? JSON.parse(raw) : raw;
@@ -124,6 +143,7 @@ const buildHtml = ({ latitude, longitude, zoom, landmarks }) => `
         else if (msg.type === 'userLocation') setUserLocation(msg.latitude, msg.longitude, !!msg.pan);
         else if (msg.type === 'focus') focusOn(msg.latitude, msg.longitude, msg.count);
         else if (msg.type === 'sos') updateSOS(msg.latitude, msg.longitude, msg.accuracy);
+        else if (msg.type === 'pick') setPick(msg.latitude, msg.longitude);
         else if (msg.type === 'setView') map.setView([msg.latitude, msg.longitude], msg.zoom || map.getZoom());
       } catch (e) {}
     };
@@ -144,14 +164,21 @@ const allowRequest = (req) => req.url.startsWith('about:') || req.url.startsWith
  * Leaflet map inside a WebView. Messages are queued until the page reports
  * ready, so callers can post immediately after mount.
  *
- * ref.post({ type: 'points' | 'userLocation' | 'focus' | 'sos' | 'setView', ... })
+ * ref.post({ type: 'points' | 'userLocation' | 'focus' | 'sos' | 'pick' | 'setView', ... })
+ *
+ * With `pickable`, tapping the map drops a marker and calls
+ * `onPick({ latitude, longitude })`.
  */
-const LeafletMap = forwardRef(({ latitude, longitude, zoom = 17, landmarks, style, onReady }, ref) => {
+const LeafletMap = forwardRef(({
+  latitude, longitude, zoom = 17, landmarks, style, onReady, pickable = false, onPick,
+}, ref) => {
   const webRef = useRef(null);
   const [ready, setReady] = useState(false);
   const readyRef = useRef(false);
   const queueRef = useRef([]);
-  const htmlRef = useRef(buildHtml({ latitude, longitude, zoom, landmarks }));
+  const htmlRef = useRef(buildHtml({ latitude, longitude, zoom, landmarks, pickable }));
+  const onPickRef = useRef(onPick);
+  onPickRef.current = onPick;
 
   const send = useCallback((payload) => {
     if (!webRef.current) return;
@@ -182,15 +209,32 @@ const LeafletMap = forwardRef(({ latitude, longitude, zoom = 17, landmarks, styl
 
   useEffect(() => () => { readyRef.current = false; }, []);
 
+  // Messages from the page: the ready signal, or a JSON event such as a pick.
+  const handleIncoming = useCallback((data) => {
+    if (data === 'ready' || data === 'leaflet-ready') {
+      markReady();
+      return;
+    }
+    if (typeof data !== 'string') return;
+    try {
+      const msg = JSON.parse(data);
+      if (msg?.type === 'pick' && Number.isFinite(msg.latitude) && Number.isFinite(msg.longitude)) {
+        onPickRef.current?.({ latitude: msg.latitude, longitude: msg.longitude });
+      }
+    } catch {
+      // not ours
+    }
+  }, [markReady]);
+
   // Web: the iframe signals readiness with a window message.
   useEffect(() => {
     if (!isWeb) return undefined;
     const onMessage = (e) => {
-      if (e.data === 'leaflet-ready' && e.source === webRef.current?.contentWindow) markReady();
+      if (e.source === webRef.current?.contentWindow) handleIncoming(e.data);
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [markReady]);
+  }, [handleIncoming]);
 
   if (isWeb) {
     return (
@@ -219,7 +263,7 @@ const LeafletMap = forwardRef(({ latitude, longitude, zoom = 17, landmarks, styl
         onShouldStartLoadWithRequest={allowRequest}
         source={{ html: htmlRef.current }}
         style={styles.map}
-        onMessage={(e) => { if (e?.nativeEvent?.data === 'ready') markReady(); }}
+        onMessage={(e) => handleIncoming(e?.nativeEvent?.data)}
         onLoadEnd={markReady}
         javaScriptEnabled
         domStorageEnabled={false}
