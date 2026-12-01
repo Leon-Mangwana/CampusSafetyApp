@@ -3,7 +3,7 @@ const { randomUUID } = require('crypto');
 const { sendPushNotification, findUsersWithinRadius } = require('../utils/notifications');
 const { notifyOfficers } = require('../utils/notifyOfficers');
 const { parseLatLng, requireString, isOneOf } = require('../utils/validate');
-const { classifySeverity } = require('../utils/severityClassifier');
+const { severityForReport } = require('../utils/severityClassifier');
 const { groupByCell, heatmapWeight, PUBLIC_MIN_COUNT, DEFAULT_CELL_DEG } = require('../utils/hotspots');
 const { isStaff } = require('../middleware/auth');
 const log = require('../utils/logger');
@@ -15,7 +15,10 @@ const INCIDENT_TYPES = [
 ];
 const SEVERITIES = ['low', 'medium', 'high'];
 const INCIDENT_STATUSES = ['pending', 'active', 'resolved'];
+const LOCATION_SOURCES = ['gps', 'manual'];
 const MAX_DESCRIPTION = 1000;
+const MAX_LOOKUP_IDS = 50;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_LIST_LIMIT = 100;
 const DEFAULT_LIST_LIMIT = 50;
 const HEATMAP_WINDOW_DAYS = 90;
@@ -57,7 +60,7 @@ const countSosBetween = async (startIso, endIso) => {
  */
 const submitReport = async (req, res) => {
   try {
-    const { type, description, latitude, longitude } = req.body || {};
+    const { type, description, latitude, longitude, locationSource } = req.body || {};
 
     if (!isOneOf(type, INCIDENT_TYPES)) {
       return res.status(400).json({ error: 'Invalid incident type.' });
@@ -72,10 +75,14 @@ const submitReport = async (req, res) => {
     }
     const coords = parseLatLng(latitude, longitude);
     if (!coords) {
-      return res.status(400).json({ error: 'Valid GPS coordinates are required.' });
+      return res.status(400).json({ error: 'A valid location is required.' });
+    }
+    // 'manual' = the reporter picked the spot on a map instead of using GPS.
+    if (locationSource !== undefined && !isOneOf(locationSource, LOCATION_SOURCES)) {
+      return res.status(400).json({ error: 'Invalid location source.' });
     }
 
-    const severity = classifySeverity(descResult.value, type);
+    const { severity, source: severitySource } = severityForReport(descResult.value, type);
 
     const incidentId = randomUUID();
     const incident = {
@@ -87,6 +94,10 @@ const submitReport = async (req, res) => {
       longitude: coords.longitude,
       timestamp: new Date().toISOString(),
       severity,
+      // 'type' = the description was not readable English, so severity came
+      // from the incident type only and staff should read the text.
+      severitySource,
+      locationSource: locationSource || 'gps',
       status: 'pending',
     };
 
@@ -123,6 +134,45 @@ const submitReport = async (req, res) => {
   } catch (error) {
     log.error('incident.create_failed', { err: error });
     res.status(500).json({ error: 'Failed to submit report. Please try again.' });
+  }
+};
+
+/**
+ * Status of reports the caller submitted earlier.
+ *
+ * Reports are anonymous, so the server cannot list "my reports". The app
+ * keeps the IDs of the reports it submitted on the device and asks for their
+ * status here. An ID is a random UUID returned only to the reporter, so
+ * knowing it is the proof of ownership. Only non-identifying fields are
+ * returned (no description, no coordinates). IDs that no longer exist are
+ * simply left out.
+ */
+const lookupReports = async (req, res) => {
+  try {
+    const { ids } = req.body || {};
+    if (!Array.isArray(ids) || ids.length > MAX_LOOKUP_IDS
+      || !ids.every((id) => typeof id === 'string' && UUID_REGEX.test(id))) {
+      return res.status(400).json({ error: `Send up to ${MAX_LOOKUP_IDS} report IDs.` });
+    }
+
+    const unique = [...new Set(ids)];
+    const snapshots = await Promise.all(unique.map((id) => db.ref(`incidents/${id}`).once('value')));
+    const reports = snapshots
+      .map((s) => s.val())
+      .filter((v) => v && typeof v === 'object')
+      .map((v) => ({
+        incidentId: v.incidentId,
+        type: v.type,
+        severity: v.severity,
+        status: v.status,
+        timestamp: v.timestamp,
+        updatedAt: v.updatedAt || null,
+      }));
+
+    res.json({ reports });
+  } catch (error) {
+    log.error('incident.lookup_failed', { err: error });
+    res.status(500).json({ error: 'Failed to retrieve your reports.' });
   }
 };
 
@@ -439,6 +489,7 @@ const getIncidentStats = async (req, res) => {
 
 module.exports = {
   submitReport,
+  lookupReports,
   getIncidents,
   getIncidentById,
   updateIncidentStatus,
