@@ -15,6 +15,7 @@ import ForgotPasswordScreen from '../screens/ForgotPasswordScreen';
 // Main Screens
 import HomeScreen from '../screens/HomeScreen';
 import ReportIncidentScreen from '../screens/ReportIncidentScreen';
+import MyReportsScreen from '../screens/MyReportsScreen';
 import SOSScreen from '../screens/SOSScreen';
 import HeatmapScreen from '../screens/HeatmapScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
@@ -115,6 +116,7 @@ function AppStack() {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="MainTabs" component={MainTabs} />
       <Stack.Screen name="ReportIncident" component={ReportIncidentScreen} />
+      <Stack.Screen name="MyReports" component={MyReportsScreen} />
       <Stack.Screen name="SOS" component={SOSScreen} />
       <Stack.Screen name="EmergencyContacts" component={EmergencyContactsScreen} />
       <Stack.Screen name="SafetyStats" component={SafetyStatsScreen} />

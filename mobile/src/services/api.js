@@ -130,6 +130,10 @@ export const clearUserLocation = () => apiRequest('/auth/location', { method: 'D
 export const submitIncidentReport = (report) =>
   apiRequest('/incidents', { method: 'POST', body: jsonBody(report) });
 
+/** Status of reports sent from this device, by ID (see services/myReports.js). */
+export const lookupMyReports = (ids) =>
+  apiRequest('/incidents/lookup', { method: 'POST', body: jsonBody({ ids }) });
+
 export const getIncidents = (params = {}) => {
   const query = new URLSearchParams(params).toString();
   return apiRequest(`/incidents${query ? `?${query}` : ''}`);

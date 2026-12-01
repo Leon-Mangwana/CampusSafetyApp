@@ -186,10 +186,12 @@ sixty seconds in line with Objective 1.5.1 of the project.
 2. The student selected an **Incident Type** from the horizontal chip
    list (Theft, Assault, Harassment, Vandalism, Unauthorized Access,
    Fire, Medical, Suspicious Activity, Other).
-3. The student typed a **Description** of the incident in English. The
-   description was required to be at least ten characters and to use
-   the English language; non-English text was rejected with an
-   on-screen error.
+3. The student typed a **Description** of the incident of at least ten
+   characters. English was recommended because the severity detection
+   reads English, but a description in another language was accepted:
+   the application displayed a notice and set the severity from the
+   chosen incident type instead (never higher than *Medium*), and
+   flagged the report so that security staff read the text.
 4. As the student typed, the **Detected Severity** badge below the
    description updated automatically in real time, displaying *Low*,
    *Medium*, or *High* based on the chosen incident type and the
@@ -197,12 +199,22 @@ sixty seconds in line with Objective 1.5.1 of the project.
    to select severity manually.
 5. The application captured the student's GPS location automatically
    and confirmed it in the **Location** box together with the fix
-   accuracy (for example "Location captured (accurate to ±8 m)"). The
-   student could tap **Refresh** to update the fix. Exact coordinates
-   were only ever visible to campus security; other students saw
-   incidents aggregated into zones of roughly 55 m.
+   accuracy (for example "Using your current location (accurate to
+   ±8 m)"). The student could tap **Use My Location** to update the
+   fix. When GPS was switched off, refused or unavailable, or when the
+   student had already left the place, the student tapped **Choose on
+   Map**, tapped the spot where the incident happened and confirmed
+   with **Use This Location**. Exact coordinates were only ever visible
+   to campus security; other students saw incidents aggregated into
+   zones of roughly 55 m.
 6. The student tapped **Submit Report Anonymously**. A confirmation
-   dialog appeared and the student was returned to the previous screen.
+   dialog appeared offering **View My Reports** or **Done**.
+7. To follow a report afterwards, the student tapped **My Reports** on
+   the Home screen. Each report sent from that phone was listed with
+   its type, the time it was sent and its progress: *Received*, *Being
+   handled*, *Resolved* or *Closed*. Because reports were anonymous,
+   this list was kept only on the phone; it was empty on another phone
+   or after the application was reinstalled.
 
 *[Insert Figure A.6 here]*
 
@@ -471,7 +483,7 @@ were documented for end users.
 | "Could not reach security" appeared after triggering an SOS. | The user tapped **Retry**. If the retry also failed, the user tapped **Call Security** or **Call Police** on the same screen — the SOS screen was designed to work as a dialler even when the server was unreachable. |
 | Push notifications never arrived. | On Android, push notifications did not work inside Expo Go (Expo SDK 53 and later). Testers installed the development or production build. The user also confirmed **Safety alerts** was switched on in Settings and that notification permission had been granted. |
 | The Security Dashboard appeared empty for an admin user. | The administrator pulled the dashboard down to refresh manually. If the empty state persisted, the backend service was either offline or the admin's session token had expired and required a re-sign-in. |
-| The incident report refused to submit despite a complete form. | The user reviewed every field for red error text and addressed each error individually. The most frequent cause was a description shorter than ten characters or written in a non-English language. |
+| The incident report refused to submit despite a complete form. | The user reviewed every field for red error text and addressed each error individually. The most frequent causes were a description shorter than ten characters or a missing location; in the latter case the student chose the place with **Choose on Map**. |
 | The application crashed or froze. | The user closed Expo Go entirely from the device's recent-apps switcher and reopened it, then re-scanned the QR code. |
 | Emergency-contact SMS messages were not sent. | The user verified that the SMS application opened automatically after the SOS was triggered, and that the user tapped **Send** within that application. The CCSA itself did not send the SMS — it only pre-filled the message. |
 

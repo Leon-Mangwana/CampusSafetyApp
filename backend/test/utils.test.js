@@ -5,7 +5,9 @@ jest.mock('expo-server-sdk', () => ({ Expo: class { static isExpoPushToken() { r
 
 const { parseCoordinate, parseLatLng, isEmail, isPhone, requireString, isAbsent } = require('../utils/validate');
 const { groupByCell, heatmapWeight, PUBLIC_MIN_COUNT } = require('../utils/hotspots');
-const { classifySeverity, isLikelyEnglish, seemsLikeIncidentDescription } = require('../utils/severityClassifier');
+const {
+  classifySeverity, isLikelyEnglish, seemsLikeIncidentDescription, severityForReport,
+} = require('../utils/severityClassifier');
 const { redact } = require('../utils/logger');
 const { calculateDistance } = require('../utils/notifications');
 
@@ -90,6 +92,12 @@ describe('severityClassifier', () => {
     expect(isLikelyEnglish('I saw someone breaking a window')).toBe(true);
     expect(isLikelyEnglish('ndakaona munhu achityora hwindo')).toBe(false);
     expect(seemsLikeIncidentDescription('la la la la la la')).toBe(false);
+  });
+  it('falls back to the type, capped at medium, for text it cannot read', () => {
+    expect(severityForReport('A man with a knife attacked a student near the gate', 'assault'))
+      .toEqual({ severity: 'high', source: 'text' });
+    expect(severityForReport('ndakaona munhu achityora hwindo', 'fire')).toEqual({ severity: 'medium', source: 'type' });
+    expect(severityForReport('ndakaona munhu achityora hwindo', 'vandalism')).toEqual({ severity: 'low', source: 'type' });
   });
 });
 

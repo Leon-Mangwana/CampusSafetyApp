@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — reporting improvements
+
+- Reports no longer need GPS. The report screen has "Choose on Map" (new `LocationPickerModal`,
+  `LeafletMap` gains `pickable` / `onPick`); the incident stores `locationSource: 'gps' | 'manual'`
+  and the staff card says when the spot was chosen by hand.
+- Descriptions in other languages are accepted instead of rejected. Severity then comes from the
+  incident type only, capped at medium (`severityForReport`, shared classifier), the incident is
+  stored with `severitySource: 'type'`, and the staff card tells the officer to read the text.
+  Such a report can never trigger the high-severity alert to nearby students.
+- "My Reports" screen (Home → My Reports) shows the progress of reports sent from this phone.
+  Reports stay anonymous: IDs are kept on the device and looked up through the new
+  `POST /api/incidents/lookup`, which returns type, severity, status and times only.
+- Fixed the monthly-report test, which failed on the first day of any month.
+- Not included: photo attachments. They need Firebase Storage (a paid-plan feature for new
+  projects) and a decision on who may view and how long photos are kept.
+
 ## Unreleased — navigation polish
 
 - Back buttons on Report Incident, Emergency SOS (idle and active) and Safety Statistics. Leaving

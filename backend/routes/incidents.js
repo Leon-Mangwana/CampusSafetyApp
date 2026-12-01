@@ -5,6 +5,7 @@ const { reportLimiter, readLimiter, writeLimiter } = require('../middleware/rate
 const asyncHandler = require('../middleware/asyncHandler');
 const {
   submitReport,
+  lookupReports,
   getIncidents,
   getIncidentById,
   updateIncidentStatus,
@@ -17,6 +18,8 @@ const {
 const staff = requireRole('security', 'admin');
 
 router.post('/', authenticateUser, reportLimiter, asyncHandler(submitReport));
+// Status of the caller's own (anonymous) reports, by the IDs kept on the device.
+router.post('/lookup', authenticateUser, readLimiter, asyncHandler(lookupReports));
 // Everyone may read aggregated views; detail depends on role (attachRole).
 router.get('/heatmap', authenticateUser, attachRole, readLimiter, asyncHandler(getHeatmapData));
 router.get('/stats', authenticateUser, attachRole, readLimiter, asyncHandler(getIncidentStats));

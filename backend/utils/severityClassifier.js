@@ -91,4 +91,20 @@ const isLikelyEnglish = (text) => {
   return ENGLISH_MARKERS.test(trimmed);
 };
 
-module.exports = { classifySeverity, seemsLikeIncidentDescription, isLikelyEnglish };
+/**
+ * Severity for a submitted report, with how it was decided.
+ *
+ * English text goes through the keyword classifier ('text'). Text the
+ * classifier cannot read (another language) takes its severity from the
+ * incident type alone ('type') and is capped at 'medium': a person has to
+ * read the report before it can be escalated, and an unreadable description
+ * can never trigger the high-severity alert to nearby students.
+ */
+const severityForReport = (description, type) => {
+  if (isLikelyEnglish(description)) {
+    return { severity: classifySeverity(description, type), source: 'text' };
+  }
+  return { severity: (TYPE_BASE_SCORE[type] ?? 1) >= 2 ? 'medium' : 'low', source: 'type' };
+};
+
+module.exports = { classifySeverity, seemsLikeIncidentDescription, isLikelyEnglish, severityForReport };
