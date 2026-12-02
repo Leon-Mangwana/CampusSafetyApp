@@ -10,7 +10,8 @@ import {
 import {
   usePresenceSharing, readPref, writePref, SAFETY_ALERTS_KEY, SHARE_LOCATION_KEY,
 } from '../services/presence';
-import { navigateWhenReady } from '../navigation/navigationRef';
+import { navigateWhenReady, clearPendingNavigation } from '../navigation/navigationRef';
+import { routeForPush } from '../utils/notificationRoute';
 
 // Per-device preferences that control what the app shares and receives:
 //   safetyAlerts  — register for push notifications (default on)
@@ -19,7 +20,6 @@ import { navigateWhenReady } from '../navigation/navigationRef';
 //                   user (default OFF: explicit consent)
 
 const DevicePrefsContext = createContext(null);
-const STAFF_ROLES = ['security', 'admin'];
 
 export const DevicePrefsProvider = ({ children }) => {
   const { user } = useAuth();
@@ -70,14 +70,8 @@ export const DevicePrefsProvider = ({ children }) => {
       console.warn('[push] registration/upload failed:', err?.message || err));
 
     const handleTap = (data) => {
-      const isStaff = STAFF_ROLES.includes(userRef.current?.role);
-      if (data?.type === 'sos' && data.alertId && isStaff) {
-        navigateWhenReady('SOSTracker', { alertId: data.alertId });
-      } else if (data?.type === 'incident' && isStaff) {
-        navigateWhenReady('MainTabs', { screen: 'Dashboard' });
-      } else {
-        navigateWhenReady('MainTabs', { screen: 'Notifications' });
-      }
+      const route = routeForPush(data, userRef.current?.role);
+      navigateWhenReady(route.name, route.params);
     };
 
     const unsubscribe = addNotificationTapListener(handleTap);
@@ -87,6 +81,7 @@ export const DevicePrefsProvider = ({ children }) => {
     return () => {
       cancelled = true;
       unsubscribe();
+      clearPendingNavigation();
     };
   }, [pushEnabled, user?.uid, registerPush]);
 
