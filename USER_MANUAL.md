@@ -326,9 +326,15 @@ filter chips.
 ### A.5.7 Notifications
 
 1. The student tapped the **Alerts** tab in the bottom navigation bar.
+   A red badge on the tab showed the number of unread notifications.
 2. The screen listed all notifications addressed to the student in
    reverse chronological order. Unread notifications were highlighted.
-3. The student tapped **Mark all as read** to clear unread indicators.
+3. Tapping a notification marked it as read. Where the notification
+   was about something that could be opened, shown by an arrow at the
+   end of the row, the application opened it: a student was taken to
+   the SOS screen, and a security officer to the Live SOS Tracker or
+   the dashboard.
+4. The student tapped **Mark all read** to clear unread indicators.
 
 ### A.5.8 Settings and Emergency Contacts
 

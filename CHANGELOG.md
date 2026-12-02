@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — notifications
+
+- Tapping a row on the Alerts tab now opens what it is about (and marks it read): staff go to the
+  live SOS tracker or the dashboard, students to their SOS screen. Rows that open something show
+  a chevron.
+- Unread badge on the Alerts tab (new `GET /api/notifications/unread-count`, `NotificationsProvider`).
+  It refreshes every minute, when the app returns to the foreground and when a push arrives.
+- Push taps and in-app taps share one routing function (`utils/notificationRoute.js`). A "nearby
+  incident" push now opens the map instead of an Alerts list that had no matching entry, and a
+  student tapping an SOS push lands on their SOS screen.
+- A push tapped while the app is closed is no longer lost: the navigation is held until the
+  session is restored and the target screen exists.
+
 ## Unreleased — reporting improvements
 
 - Reports no longer need GPS. The report screen has "Choose on Map" (new `LocationPickerModal`,

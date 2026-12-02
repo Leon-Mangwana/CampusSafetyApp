@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity, StyleSheet, RefreshControl, SafeAreaView, Alert,
 } from 'react-native';
@@ -6,6 +6,9 @@ import { COLORS } from '../constants/theme';
 import { getNotifications, markNotificationRead, markAllNotificationsRead } from '../services/api';
 import { usePolling } from '../hooks/usePolling';
 import ErrorState from '../components/ErrorState';
+import { useAuth } from '../context/AuthContext';
+import { useNotifications } from '../context/NotificationsContext';
+import { routeForNotification } from '../utils/notificationRoute';
 
 const REFRESH_INTERVAL_MS = 30000;
 
@@ -27,7 +30,13 @@ const timeAgo = (timestamp) => {
   return `${Math.floor(hrs / 24)}d ago`;
 };
 
-const NotificationsScreen = () => {
+// The list endpoint returns at most this many rows; when it is full the tab
+// badge is taken from the server's count instead of from the list.
+const LIST_CAP = 100;
+
+const NotificationsScreen = ({ navigation }) => {
+  const { user } = useAuth();
+  const { setUnread, refreshUnread } = useNotifications();
   const [notifications, setNotifications] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -53,6 +62,20 @@ const NotificationsScreen = () => {
     setRefreshing(false);
   }, [fetchNotifications]);
 
+  // Keep the tab badge in step with what this screen shows.
+  useEffect(() => {
+    if (!loaded) return;
+    if (notifications.length >= LIST_CAP) refreshUnread();
+    else setUnread(notifications.filter((n) => !n.isRead).length);
+  }, [notifications, loaded, setUnread, refreshUnread]);
+
+  // Tapping a row marks it read and opens whatever it is about.
+  const handleOpen = (item) => {
+    if (!item.isRead) handleMarkRead(item.notificationId);
+    const route = routeForNotification({ type: item.type, referenceId: item.incidentId }, user?.role);
+    if (route) navigation.navigate(route.name, route.params);
+  };
+
   const handleMarkRead = async (id) => {
     const previous = notifications;
     setNotifications((prev) => prev.map((n) => (n.notificationId === id ? { ...n, isRead: true } : n)));
@@ -77,12 +100,14 @@ const NotificationsScreen = () => {
 
   const renderNotification = ({ item }) => {
     const icon = getNotificationIcon(item.type);
+    const opens = !!routeForNotification({ type: item.type, referenceId: item.incidentId }, user?.role);
     return (
       <TouchableOpacity
         style={[styles.notifCard, !item.isRead && styles.unreadCard]}
-        onPress={() => !item.isRead && handleMarkRead(item.notificationId)}
+        onPress={() => handleOpen(item)}
         accessibilityRole="button"
         accessibilityLabel={`${icon.label} notification${item.isRead ? '' : ', unread'}: ${item.message}`}
+        accessibilityHint={opens ? 'Opens the related screen' : undefined}
       >
         <View style={[styles.iconCircle, { backgroundColor: icon.color + '20' }]}>
           <Text style={styles.iconEmoji}>{icon.emoji}</Text>
@@ -92,6 +117,7 @@ const NotificationsScreen = () => {
           <Text style={styles.notifTime}>{timeAgo(item.timestamp)}</Text>
         </View>
         {!item.isRead && <View style={styles.unreadDot} />}
+        {opens && <Text style={styles.chevron}>›</Text>}
       </TouchableOpacity>
     );
   };
@@ -165,6 +191,7 @@ const styles = StyleSheet.create({
   unreadText: { fontWeight: '600' },
   notifTime: { fontSize: 12, color: COLORS.textSecondary, marginTop: 4 },
   unreadDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: COLORS.primary, marginLeft: 8 },
+  chevron: { fontSize: 24, color: COLORS.grey, marginLeft: 8 },
   emptyContainer: { alignItems: 'center', paddingTop: 60 },
   emptyIcon: { fontSize: 48, marginBottom: 12 },
   emptyText: { fontSize: 16, color: COLORS.textSecondary },

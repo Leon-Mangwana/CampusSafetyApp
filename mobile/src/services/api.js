@@ -198,6 +198,8 @@ export const resolveSOSAlert = (alertId, status) =>
 // Notifications
 export const getNotifications = () => apiRequest('/notifications');
 
+export const getUnreadNotificationCount = () => apiRequest('/notifications/unread-count');
+
 export const markNotificationRead = (id) =>
   apiRequest(`/notifications/${encodeURIComponent(id)}/read`, { method: 'PUT' });
 
