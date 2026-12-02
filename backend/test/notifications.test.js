@@ -21,6 +21,17 @@ describe('notification routes', () => {
     expect(res.body.notifications.map((n) => n.notificationId)).toEqual(['n2', 'n1']);
   });
 
+  it('counts only the caller’s unread notifications', async () => {
+    const count = async (who) =>
+      (await request(ctx.app).get('/api/notifications/unread-count').set('Authorization', as(who))).body.unread;
+    expect(await count('student2')).toBe(2);
+    await request(ctx.app).put('/api/notifications/n1/read').set('Authorization', as('student2'));
+    expect(await count('student2')).toBe(1);
+    expect(await count('student1')).toBe(1);
+    expect(await count('officer1')).toBe(0);
+    expect((await request(ctx.app).get('/api/notifications/unread-count')).status).toBe(401);
+  });
+
   it('enforces ownership on mark-as-read', async () => {
     expect((await request(ctx.app).put('/api/notifications/n1/read').set('Authorization', as('student1'))).status).toBe(403);
     expect((await request(ctx.app).put('/api/notifications/missing/read').set('Authorization', as('student1'))).status).toBe(404);
