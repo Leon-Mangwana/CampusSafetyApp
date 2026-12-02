@@ -5,6 +5,7 @@ import { Text, View, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
+import { useNotifications } from '../context/NotificationsContext';
 import { COLORS } from '../constants/theme';
 
 // Auth Screens
@@ -54,6 +55,7 @@ function MainTabs() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'security' || user?.role === 'admin';
   const insets = useSafeAreaInsets();
+  const { unread } = useNotifications();
 
   // edgeToEdgeEnabled: true in app.json lets the app draw under the system
   // gesture area. We add the OS-reported bottom inset so labels don't collide
@@ -92,7 +94,16 @@ function MainTabs() {
         <Tab.Screen name="Home" component={HomeScreen} options={tabOptions('Home')} />
       )}
       <Tab.Screen name="Heatmap" component={HeatmapScreen} options={tabOptions('Map')} />
-      <Tab.Screen name="Notifications" component={NotificationsScreen} options={tabOptions('Alerts')} />
+      <Tab.Screen
+        name="Notifications"
+        component={NotificationsScreen}
+        options={{
+          ...tabOptions('Alerts'),
+          tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
+          tabBarBadgeStyle: { backgroundColor: COLORS.danger, color: COLORS.white, fontSize: 11 },
+          tabBarAccessibilityLabel: unread > 0 ? `Alerts tab, ${unread} unread` : 'Alerts tab',
+        }}
+      />
       <Tab.Screen name="Settings" component={SettingsScreen} options={tabOptions('Settings')} />
     </Tab.Navigator>
   );
