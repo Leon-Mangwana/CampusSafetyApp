@@ -5,8 +5,9 @@ import './src/utils/alertPolyfill';
 import { AuthProvider } from './src/context/AuthContext';
 import { DevicePrefsProvider } from './src/context/DevicePrefsContext';
 import { SOSProvider } from './src/context/SOSContext';
+import { NotificationsProvider } from './src/context/NotificationsContext';
 import AppNavigator from './src/navigation/AppNavigator';
-import { navigationRef } from './src/navigation/navigationRef';
+import { navigationRef, flushPendingNavigation } from './src/navigation/navigationRef';
 import ErrorBoundary from './src/components/ErrorBoundary';
 
 export default function App() {
@@ -15,10 +16,17 @@ export default function App() {
       <AuthProvider>
         <DevicePrefsProvider>
           <SOSProvider>
-            <NavigationContainer ref={navigationRef}>
-              <StatusBar style="light" />
-              <AppNavigator />
-            </NavigationContainer>
+            <NotificationsProvider>
+              {/* A tapped push notification may be waiting for its screen to exist. */}
+              <NavigationContainer
+                ref={navigationRef}
+                onReady={flushPendingNavigation}
+                onStateChange={flushPendingNavigation}
+              >
+                <StatusBar style="light" />
+                <AppNavigator />
+              </NavigationContainer>
+            </NotificationsProvider>
           </SOSProvider>
         </DevicePrefsProvider>
       </AuthProvider>
