@@ -28,6 +28,29 @@ const getUserNotifications = async (req, res) => {
 };
 
 /**
+ * Number of the caller's unread notifications (drives the tab badge).
+ */
+const getUnreadCount = async (req, res) => {
+  try {
+    const snapshot = await db
+      .ref('notifications')
+      .orderByChild('recipientId')
+      .equalTo(req.user.uid)
+      .once('value');
+
+    let unread = 0;
+    snapshot.forEach((child) => {
+      const v = child.val();
+      if (v && !v.isRead) unread++;
+    });
+    res.json({ unread });
+  } catch (error) {
+    log.error('notifications.unread_count_failed', { err: error });
+    res.status(500).json({ error: 'Failed to retrieve notifications.' });
+  }
+};
+
+/**
  * Mark one of the caller's own notifications as read.
  */
 const markAsRead = async (req, res) => {
@@ -76,4 +99,4 @@ const markAllAsRead = async (req, res) => {
   }
 };
 
-module.exports = { getUserNotifications, markAsRead, markAllAsRead };
+module.exports = { getUserNotifications, getUnreadCount, markAsRead, markAllAsRead };
