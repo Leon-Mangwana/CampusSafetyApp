@@ -93,6 +93,25 @@ export const addNotificationTapListener = (onTap) => {
   return () => sub.remove();
 };
 
+/**
+ * Subscribe to notifications arriving while the app is open. Returns an
+ * unsubscribe fn. Never throws (push is unavailable on some platforms).
+ */
+export const addNotificationReceivedListener = (onReceive) => {
+  try {
+    const sub = Notifications.addNotificationReceivedListener(() => {
+      try {
+        onReceive();
+      } catch (err) {
+        console.warn('[push] receive handler failed:', err?.message || err);
+      }
+    });
+    return () => sub.remove();
+  } catch {
+    return () => {};
+  }
+};
+
 /** If the app was cold-started from a notification, return its data. */
 export const getInitialNotificationData = async () => {
   try {
