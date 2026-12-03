@@ -147,6 +147,22 @@ describe('incident routes', () => {
       expect(typed.body.incidents.map((i) => i.incidentId)).toEqual(['c']);
     });
 
+    it('returns one incident with its status history and officer names', async () => {
+      await request(ctx.app).put('/api/incidents/a/status').set('Authorization', as('officer1')).send({ status: 'active' });
+      await request(ctx.app).put('/api/incidents/a/status').set('Authorization', as('admin1')).send({ status: 'resolved' });
+      await request(ctx.app).put('/api/incidents/c/status').set('Authorization', as('officer1')).send({ status: 'active' });
+
+      const res = await request(ctx.app).get('/api/incidents/a').set('Authorization', as('officer1'));
+      expect(res.status).toBe(200);
+      expect(res.body.incidentId).toBe('a');
+      expect(res.body.history.map((h) => [h.status, h.officerName])).toEqual([
+        ['active', 'Officer One'], ['resolved', 'Admin'],
+      ]);
+      expect(res.body.history[0]).not.toHaveProperty('officerId');
+      expect((await request(ctx.app).get('/api/incidents/b').set('Authorization', as('officer1'))).body.history).toEqual([]);
+      expect((await request(ctx.app).get('/api/incidents/nope').set('Authorization', as('officer1'))).status).toBe(404);
+    });
+
     it('updates status with an audit record and deletes', async () => {
       const upd = await request(ctx.app).put('/api/incidents/a/status').set('Authorization', as('officer1')).send({ status: 'resolved' });
       expect(upd.status).toBe(200);
