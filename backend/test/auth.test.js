@@ -52,6 +52,27 @@ describe('auth routes', () => {
   });
 
   describe('PUT /api/auth/users/:uid/role', () => {
+    it('lists staff by default and searches every account by name or email', async () => {
+      const get = (who, qs = '') =>
+        request(ctx.app).get(`/api/auth/users${qs}`).set('Authorization', `Bearer ${ctx.tokens[who]}`);
+
+      expect((await get('student1')).status).toBe(403);
+      expect((await get('officer1')).status).toBe(403);
+
+      const staff = await get('admin1');
+      expect(staff.status).toBe(200);
+      expect(staff.body.users.map((u) => u.uid)).toEqual(['admin1', 'officer1']);
+      expect(staff.body.users[0]).toEqual({
+        uid: 'admin1', fullName: 'Admin', email: 'a1@msu.ac.zw', role: 'admin', createdAt: null,
+      });
+
+      const found = await get('admin1', '?q=STUDENT');
+      expect(found.body.users.map((u) => u.uid)).toEqual(['student1', 'student2']);
+      expect(JSON.stringify(found.body)).not.toMatch(/pushToken|0771234567|Mum/);
+      expect((await get('admin1', '?q=s2@msu')).body.users.map((u) => u.uid)).toEqual(['student2']);
+      expect((await get('admin1', '?q=x')).status).toBe(400);
+    });
+
     it('forbids non-admins', async () => {
       const res = await request(ctx.app)
         .put('/api/auth/users/student1/role')
