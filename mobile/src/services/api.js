@@ -198,6 +198,18 @@ export const resolveSOSAlert = (alertId, status) =>
 // Notifications
 export const getNotifications = () => apiRequest('/notifications');
 
+/** Staff: send an announcement. audience = 'everyone' | 'students' | 'staff'. */
+export const sendBroadcast = ({ title, message, audience }) =>
+  apiRequest('/notifications/broadcast', { method: 'POST', body: jsonBody({ title, message, audience }) });
+
+// User management (admin)
+/** Staff accounts when `q` is empty; otherwise accounts matching a name or email. */
+export const listUsers = (q = '') =>
+  apiRequest(`/auth/users${q ? `?q=${encodeURIComponent(q)}` : ''}`);
+
+export const updateUserRole = (uid, role) =>
+  apiRequest(`/auth/users/${encodeURIComponent(uid)}/role`, { method: 'PUT', body: jsonBody({ role }) });
+
 export const getUnreadNotificationCount = () => apiRequest('/notifications/unread-count');
 
 export const markNotificationRead = (id) =>
