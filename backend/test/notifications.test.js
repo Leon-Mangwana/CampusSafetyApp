@@ -32,6 +32,60 @@ describe('notification routes', () => {
     expect((await request(ctx.app).get('/api/notifications/unread-count')).status).toBe(401);
   });
 
+  describe('POST /api/notifications/broadcast', () => {
+    const send = (who, body) =>
+      request(ctx.app).post('/api/notifications/broadcast').set('Authorization', as(who)).send(body);
+    const announcementsFor = (uid) =>
+      Object.values(ctx.db._get('notifications')).filter((n) => n.recipientId === uid && n.type === 'announcement');
+
+    it('is staff only and validates input', async () => {
+      expect((await send('student1', { message: 'Campus is closed today.' })).status).toBe(403);
+      expect((await send('officer1', { message: 'hi' })).status).toBe(400);
+      expect((await send('officer1', { message: 'x'.repeat(301) })).status).toBe(400);
+      expect((await send('officer1', { message: 'Campus is closed today.', audience: 'parents' })).status).toBe(400);
+      expect((await send('officer1', { message: 'Campus is closed today.', title: 'x'.repeat(61) })).status).toBe(400);
+      expect(announcementsFor('student1')).toHaveLength(0);
+    });
+
+    it('stores a notification for every recipient, pushes, and keeps an audit record', async () => {
+      ctx.sentPush.length = 0;
+      const res = await send('officer1', { title: 'Gate closed', message: 'The main gate is closed until 6pm.' });
+      expect(res.status).toBe(201);
+      expect(res.body.recipients).toBe(4);
+      for (const uid of ['student1', 'student2', 'officer1', 'admin1']) {
+        expect(announcementsFor(uid)).toHaveLength(1);
+      }
+      expect(announcementsFor('student1')[0]).toMatchObject({
+        title: 'Gate closed', message: 'The main gate is closed until 6pm.', isRead: false,
+      });
+      expect(ctx.sentPush.map((m) => m.to).sort()).toEqual(
+        ['ExponentPushToken[o1]', 'ExponentPushToken[s1]', 'ExponentPushToken[s2]']);
+      expect(ctx.sentPush[0]).toMatchObject({ title: 'Gate closed', data: { type: 'announcement' } });
+      expect(ctx.db._get(`announcements/${res.body.announcementId}`)).toMatchObject({
+        sentBy: 'officer1', audience: 'everyone', recipients: 4,
+      });
+    });
+
+    it('respects the audience and applies a default title', async () => {
+      const res = await send('admin1', { message: 'Staff briefing at 8am tomorrow.', audience: 'staff' });
+      expect(res.body.recipients).toBe(2);
+      expect(announcementsFor('student1')).toHaveLength(0);
+      expect(announcementsFor('officer1')[0].title).toBe('Campus Safety Announcement');
+
+      await send('admin1', { message: 'Exams start on Monday, travel safely.', audience: 'students' });
+      expect(announcementsFor('student2')).toHaveLength(1);
+      expect(announcementsFor('officer1')).toHaveLength(1);
+    });
+
+    it('limits how many a staff member can send per hour', async () => {
+      for (let i = 0; i < 5; i++) {
+        expect((await send('officer1', { message: 'Campus is closed today.', audience: 'staff' })).status).toBe(201);
+      }
+      expect((await send('officer1', { message: 'Campus is closed today.', audience: 'staff' })).status).toBe(429);
+      expect((await send('admin1', { message: 'Campus is closed today.', audience: 'staff' })).status).toBe(201);
+    });
+  });
+
   it('enforces ownership on mark-as-read', async () => {
     expect((await request(ctx.app).put('/api/notifications/n1/read').set('Authorization', as('student1'))).status).toBe(403);
     expect((await request(ctx.app).put('/api/notifications/missing/read').set('Authorization', as('student1'))).status).toBe(404);
