@@ -269,6 +269,39 @@ const SettingsScreen = ({ navigation }) => {
           </View>
         </View>
 
+        {/* Staff tools */}
+        {(user?.role === 'security' || user?.role === 'admin') && (
+          <>
+            <Text style={styles.sectionTitle}>Staff Tools</Text>
+            <View style={styles.card}>
+              <TouchableOpacity
+                style={[styles.accountRow, user?.role === 'admin' && styles.accountRowDivider]}
+                onPress={() => navigation.navigate('Broadcast')}
+                accessibilityRole="button"
+              >
+                <View style={styles.prefText}>
+                  <Text style={styles.prefLabel}>Send announcement</Text>
+                  <Text style={styles.prefHint}>Notify everyone, students or staff.</Text>
+                </View>
+                <Text style={styles.chevron}>›</Text>
+              </TouchableOpacity>
+              {user?.role === 'admin' && (
+                <TouchableOpacity
+                  style={styles.accountRow}
+                  onPress={() => navigation.navigate('ManageUsers')}
+                  accessibilityRole="button"
+                >
+                  <View style={styles.prefText}>
+                    <Text style={styles.prefLabel}>Manage users</Text>
+                    <Text style={styles.prefHint}>Make someone security or admin, or remove access.</Text>
+                  </View>
+                  <Text style={styles.chevron}>›</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </>
+        )}
+
         {/* Account */}
         <Text style={styles.sectionTitle}>Account</Text>
         <View style={styles.card}>

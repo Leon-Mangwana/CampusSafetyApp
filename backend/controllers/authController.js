@@ -232,6 +232,63 @@ const clearLocation = async (req, res) => {
   }
 };
 
+const MAX_USER_RESULTS = 50;
+const ROLE_ORDER = { admin: 0, security: 1, student: 2 };
+
+const publicUser = (uid, v) => ({
+  uid,
+  fullName: v.fullName || '',
+  email: v.email || '',
+  role: VALID_ROLES.includes(v.role) ? v.role : 'student',
+  createdAt: v.createdAt || null,
+});
+
+/**
+ * Admin only: find accounts so their role can be changed.
+ *
+ * Without `q` only staff are returned (two indexed queries). With `q` (two
+ * or more characters) every account is scanned for a name or email match;
+ * that is a full read of `users`, acceptable for an occasional admin search.
+ * Phone numbers, emergency contacts and push tokens are never returned.
+ */
+const listUsers = async (req, res) => {
+  try {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().toLowerCase() : '';
+    if (q && q.length < 2) {
+      return res.status(400).json({ error: 'Type at least 2 characters to search.' });
+    }
+
+    let users = [];
+    if (q) {
+      const snapshot = await db.ref('users').once('value');
+      snapshot.forEach((child) => {
+        const v = child.val();
+        if (!v || typeof v !== 'object') return;
+        const haystack = `${v.fullName || ''} ${v.email || ''}`.toLowerCase();
+        if (haystack.includes(q)) users.push(publicUser(child.key, v));
+      });
+    } else {
+      const snapshots = await Promise.all(
+        ['admin', 'security'].map((role) => db.ref('users').orderByChild('role').equalTo(role).once('value'))
+      );
+      snapshots.forEach((snap) => snap.forEach((child) => {
+        const v = child.val();
+        if (v && typeof v === 'object') users.push(publicUser(child.key, v));
+      }));
+    }
+
+    users.sort((a, b) =>
+      (ROLE_ORDER[a.role] - ROLE_ORDER[b.role]) || a.fullName.localeCompare(b.fullName));
+    const total = users.length;
+    users = users.slice(0, MAX_USER_RESULTS);
+
+    res.json({ users, total, truncated: total > users.length });
+  } catch (error) {
+    log.error('auth.list_users_failed', { err: error });
+    res.status(500).json({ error: 'Failed to retrieve users.' });
+  }
+};
+
 /**
  * Admin only: change another user's role. Also sets the `role` custom claim so
  * requireRole can authorise from the ID token without a DB read.
@@ -345,4 +402,5 @@ module.exports = {
   updateLocation,
   clearLocation,
   updateUserRole,
+  listUsers,
 };

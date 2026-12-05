@@ -11,6 +11,7 @@ const {
   updateLocation,
   clearLocation,
   updateUserRole,
+  listUsers,
 } = require('../controllers/authController');
 
 router.post('/register', registerLimiter, register);
@@ -21,6 +22,7 @@ router.put('/fcm-token', authenticateUser, writeLimiter, updatePushToken); // le
 router.put('/location', authenticateUser, writeLimiter, updateLocation);
 router.delete('/location', authenticateUser, writeLimiter, clearLocation);
 router.delete('/account', authenticateUser, writeLimiter, deleteAccount);
+router.get('/users', authenticateUser, requireRole('admin'), readLimiter, listUsers);
 router.put('/users/:uid/role', authenticateUser, requireRole('admin'), writeLimiter, updateUserRole);
 
 module.exports = router;

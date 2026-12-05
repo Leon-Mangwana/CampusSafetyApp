@@ -453,6 +453,42 @@ officer could perform the following actions.
 4. **Delete:** this permanently removed the report from the database.
    A confirmation dialog warned that the action was irreversible.
 
+To find a report, the officer typed in the **Search** box above the
+list, which matched the description, type and severity, or tapped
+**All**, **Pending**, **Active** or **Resolved** to filter by status.
+
+Tapping a report, or its **Details** button, opened the full report:
+the complete description, a map and the coordinates of the location,
+and a **History** listing each status change with the name of the
+officer who made it and the time. The same actions were available
+there, together with **Reopen** for a resolved report.
+
+### A.6.4a Sending an Announcement
+
+Security officers and administrators could notify many people at once.
+
+1. The officer tapped the **Settings** tab and, under **Staff Tools**,
+   tapped **Send announcement**.
+2. The officer chose who should receive it (**Everyone**, **Students**
+   or **Staff**), optionally typed a title, and typed a message of up
+   to 300 characters.
+3. The officer tapped **Send** and confirmed. Each recipient received a
+   push notification and an entry on their **Alerts** tab. An
+   announcement could not be recalled, and each staff member could
+   send at most five per hour.
+
+### A.6.4b Managing Users (Administrators Only)
+
+1. The administrator tapped the **Settings** tab and, under **Staff
+   Tools**, tapped **Manage users**. The screen listed all security
+   and administrator accounts.
+2. To find a student, the administrator typed part of a name or email
+   address in the search box.
+3. The administrator tapped an account, tapped **Make Security**,
+   **Make Admin** or **Make Student**, and confirmed. The person had
+   to sign out and sign in again for the change to take full effect.
+   Administrators could not change their own role.
+
 ### A.6.5 Generating Monthly Reports
 
 The application generated and exported a printable monthly summary

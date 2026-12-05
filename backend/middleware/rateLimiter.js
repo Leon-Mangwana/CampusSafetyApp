@@ -71,6 +71,18 @@ const sosLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// Announcements reach every phone on campus, so they are rare by design:
+// 5 per staff member per hour. Failed attempts do not count.
+const broadcastLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  keyGenerator: perUser,
+  skipFailedRequests: true,
+  message: { error: 'Too many announcements sent. Please wait before sending another.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 module.exports = {
   apiLimiter,
   registerLimiter,
@@ -78,4 +90,5 @@ module.exports = {
   writeLimiter,
   reportLimiter,
   sosLimiter,
+  broadcastLimiter,
 };

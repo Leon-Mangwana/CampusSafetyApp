@@ -1,5 +1,13 @@
+const { randomUUID } = require('crypto');
 const { db } = require('../config/firebase');
+const { sendPushNotification } = require('../utils/notifications');
+const { requireString, optionalString, isOneOf } = require('../utils/validate');
+const { isStaff } = require('../middleware/auth');
 const log = require('../utils/logger');
+
+const AUDIENCES = ['everyone', 'students', 'staff'];
+const DEFAULT_BROADCAST_TITLE = 'Campus Safety Announcement';
+const WRITE_CHUNK = 400;
 
 const MAX_NOTIFICATIONS = 100;
 
@@ -99,4 +107,85 @@ const markAllAsRead = async (req, res) => {
   }
 };
 
-module.exports = { getUserNotifications, getUnreadCount, markAsRead, markAllAsRead };
+/**
+ * Staff only: send an announcement to everyone, to students or to staff.
+ * Each recipient gets an in-app notification (so it is still there if the
+ * push is missed or alerts are switched off) and a push. An audit record is
+ * kept under `announcements`.
+ */
+const broadcast = async (req, res) => {
+  try {
+    const { title, message, audience = 'everyone' } = req.body || {};
+
+    const messageResult = requireString(message, { field: 'Message', min: 5, max: 300 });
+    if (messageResult.error) return res.status(400).json({ error: messageResult.error });
+    const titleResult = optionalString(title === '' ? undefined : title, { field: 'Title', min: 3, max: 60 });
+    if (titleResult.error) return res.status(400).json({ error: titleResult.error });
+    if (!isOneOf(audience, AUDIENCES)) {
+      return res.status(400).json({ error: 'Invalid audience.' });
+    }
+
+    const finalTitle = titleResult.value || DEFAULT_BROADCAST_TITLE;
+    const announcementId = randomUUID();
+    const timestamp = new Date().toISOString();
+
+    const snapshot = await db.ref('users').once('value');
+    const recipients = [];
+    snapshot.forEach((child) => {
+      const v = child.val();
+      if (!v || typeof v !== 'object') return;
+      const staff = isStaff(v.role);
+      if (audience === 'students' && staff) return;
+      if (audience === 'staff' && !staff) return;
+      recipients.push({ uid: child.key, pushToken: v.pushToken || v.fcmToken || null });
+    });
+
+    await db.ref(`announcements/${announcementId}`).set({
+      announcementId,
+      title: finalTitle,
+      message: messageResult.value,
+      audience,
+      sentBy: req.user.uid,
+      timestamp,
+      recipients: recipients.length,
+    });
+
+    for (let i = 0; i < recipients.length; i += WRITE_CHUNK) {
+      const updates = {};
+      recipients.slice(i, i + WRITE_CHUNK).forEach(({ uid }) => {
+        const notificationId = randomUUID();
+        updates[`notifications/${notificationId}`] = {
+          notificationId,
+          recipientId: uid,
+          incidentId: announcementId,
+          type: 'announcement',
+          title: finalTitle,
+          message: messageResult.value,
+          timestamp,
+          isRead: false,
+        };
+      });
+      await db.ref().update(updates);
+    }
+
+    const push = await sendPushNotification(
+      recipients.map((r) => r.pushToken).filter(Boolean),
+      finalTitle,
+      messageResult.value,
+      { type: 'announcement', announcementId }
+    );
+    log.info('announcement.sent', { announcementId, audience, recipients: recipients.length, push, by: req.user.uid });
+
+    res.status(201).json({
+      message: 'Announcement sent.',
+      announcementId,
+      recipients: recipients.length,
+      push,
+    });
+  } catch (error) {
+    log.error('announcement.failed', { err: error });
+    res.status(500).json({ error: 'Failed to send the announcement.' });
+  }
+};
+
+module.exports = { broadcast, getUserNotifications, getUnreadCount, markAsRead, markAllAsRead };

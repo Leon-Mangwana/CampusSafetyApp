@@ -26,6 +26,9 @@ import SecurityDashboardScreen from '../screens/SecurityDashboardScreen';
 import MonthlyReportScreen from '../screens/MonthlyReportScreen';
 import EmergencyContactsScreen from '../screens/EmergencyContactsScreen';
 import SOSTrackerScreen from '../screens/SOSTrackerScreen';
+import IncidentDetailScreen from '../screens/IncidentDetailScreen';
+import BroadcastScreen from '../screens/BroadcastScreen';
+import ManageUsersScreen from '../screens/ManageUsersScreen';
 import ChangePasswordScreen from '../screens/ChangePasswordScreen';
 import DeleteAccountScreen from '../screens/DeleteAccountScreen';
 
@@ -138,6 +141,15 @@ function AppStack() {
       )}
       {isSecurityOrAdmin && (
         <Stack.Screen name="SOSTracker" component={SOSTrackerScreen} />
+      )}
+      {isSecurityOrAdmin && (
+        <Stack.Screen name="IncidentDetail" component={IncidentDetailScreen} />
+      )}
+      {isSecurityOrAdmin && (
+        <Stack.Screen name="Broadcast" component={BroadcastScreen} />
+      )}
+      {user?.role === 'admin' && (
+        <Stack.Screen name="ManageUsers" component={ManageUsersScreen} />
       )}
     </Stack.Navigator>
   );

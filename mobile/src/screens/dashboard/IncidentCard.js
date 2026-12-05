@@ -8,8 +8,16 @@ import { openInMaps } from '../../utils/maps';
 export const formatType = (type) =>
   type ? type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : 'Other';
 
-const IncidentCard = ({ incident, onStatus, onDelete }) => (
+const IncidentCard = ({ incident, onStatus, onDelete, onOpen }) => (
   <View style={styles.card}>
+    <TouchableOpacity
+      onPress={() => onOpen?.(incident)}
+      disabled={!onOpen}
+      activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={`${formatType(incident.type)} incident, ${incident.severity} severity, ${incident.status}`}
+      accessibilityHint="Opens the full report"
+    >
     <View style={styles.headerRow}>
       <Text style={styles.type}>{formatType(incident.type)}</Text>
       <SeverityBadge severity={incident.severity} />
@@ -28,7 +36,17 @@ const IncidentCard = ({ incident, onStatus, onDelete }) => (
       <Text style={styles.time}>{new Date(incident.timestamp).toLocaleString()}</Text>
       <StatusBadge status={incident.status} />
     </View>
+    </TouchableOpacity>
     <View style={styles.actionRow}>
+      {onOpen && (
+        <TouchableOpacity
+          style={[styles.actionButton, styles.detailsButton]}
+          onPress={() => onOpen(incident)}
+          accessibilityRole="button"
+        >
+          <Text style={[styles.actionText, { color: COLORS.primary }]}>Details</Text>
+        </TouchableOpacity>
+      )}
       <TouchableOpacity
         style={[styles.actionButton, { backgroundColor: COLORS.primaryDark }]}
         onPress={() => openInMaps(incident.latitude, incident.longitude, formatType(incident.type))}
@@ -73,7 +91,8 @@ const styles = StyleSheet.create({
   note: { fontSize: 12, color: COLORS.warning, fontWeight: '600', marginTop: 6 },
   footer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
   time: { fontSize: 12, color: COLORS.grey },
-  actionRow: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 10, gap: 8 },
+  actionRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', marginTop: 10, gap: 8 },
+  detailsButton: { backgroundColor: COLORS.white, borderWidth: 1, borderColor: COLORS.primary, paddingVertical: 7 },
   actionButton: { borderRadius: 6, paddingVertical: 8, paddingHorizontal: 14 },
   actionText: { color: COLORS.white, fontWeight: '600', fontSize: 13 },
 });

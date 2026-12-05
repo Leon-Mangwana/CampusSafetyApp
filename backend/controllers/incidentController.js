@@ -220,7 +220,34 @@ const getIncidents = async (req, res) => {
 };
 
 /**
- * Get a single incident by ID (staff only)
+ * Who did what to an incident, oldest first, with the officer's name.
+ */
+const readIncidentHistory = async (incidentId) => {
+  const snapshot = await db.ref('responses').orderByChild('incidentId').equalTo(incidentId).once('value');
+  const entries = [];
+  snapshot.forEach((child) => {
+    const v = child.val();
+    if (v && typeof v === 'object') entries.push(v);
+  });
+  entries.sort((a, b) => (a.timestamp || '').localeCompare(b.timestamp || ''));
+
+  const officerIds = [...new Set(entries.map((e) => e.officerId).filter(Boolean))];
+  const names = {};
+  await Promise.all(officerIds.map(async (uid) => {
+    names[uid] = (await db.ref(`users/${uid}/fullName`).once('value')).val() || 'Former staff member';
+  }));
+
+  return entries.map((e) => ({
+    responseId: e.responseId,
+    action: e.action,
+    status: e.status,
+    timestamp: e.timestamp,
+    officerName: names[e.officerId] || 'Unknown',
+  }));
+};
+
+/**
+ * Get a single incident by ID (staff only), with its status history.
  */
 const getIncidentById = async (req, res) => {
   try {
@@ -232,7 +259,8 @@ const getIncidentById = async (req, res) => {
       return res.status(404).json({ error: 'Incident not found.' });
     }
 
-    res.json(incident);
+    const history = await readIncidentHistory(id);
+    res.json({ ...incident, history });
   } catch (error) {
     log.error('incident.get_failed', { err: error });
     res.status(500).json({ error: 'Failed to retrieve incident.' });

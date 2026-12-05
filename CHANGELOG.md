@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — staff tools
+
+- Manage Users screen for admins (Settings → Staff Tools): lists staff, searches every account by
+  name or email, and changes a role with a confirmation. New `GET /api/auth/users` (admin only;
+  returns name, email, role and creation date — never phone, contacts or push token).
+- Send Announcement screen for security and admins: title, message and audience (everyone,
+  students or staff). New `POST /api/notifications/broadcast` stores an in-app notification per
+  recipient, sends a push, keeps an audit record under `announcements`, and is limited to 5 per
+  staff member per hour.
+- Incident detail screen for staff: full description, map, coordinates, status history with the
+  officer's name, and Accept / Mark Resolved / Reopen / Delete. `GET /api/incidents/:id` now
+  includes `history`.
+- Dashboard incident list gains a text search and a status filter, and cards open the detail.
+
 ## Unreleased — notifications
 
 - Tapping a row on the Alerts tab now opens what it is about (and marks it read): staff go to the
