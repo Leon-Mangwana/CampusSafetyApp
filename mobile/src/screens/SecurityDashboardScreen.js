@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, RefreshControl, SafeAreaView, FlatList, Alert,
+  View, Text, TextInput, TouchableOpacity, StyleSheet, RefreshControl, SafeAreaView, FlatList, Alert,
 } from 'react-native';
 import { COLORS } from '../constants/theme';
 import {
@@ -17,6 +17,13 @@ import IncidentCard from './dashboard/IncidentCard';
 const REFRESH_INTERVAL_MS = 10000;
 const REFRESH_INTERVAL_ACTIVE_SOS_MS = 3000;
 
+const STATUS_FILTERS = [
+  { value: 'all', label: 'All' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'active', label: 'Active' },
+  { value: 'resolved', label: 'Resolved' },
+];
+
 const SecurityDashboardScreen = ({ navigation }) => {
   const [segment, setSegment] = useState('sos');
   const [stats, setStats] = useState({});
@@ -25,6 +32,10 @@ const SecurityDashboardScreen = ({ navigation }) => {
   const [recentSos, setRecentSos] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
   const [errors, setErrors] = useState({});
+  // Incident list controls: status is filtered by the server, the text
+  // search narrows whatever is loaded.
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [search, setSearch] = useState('');
   const mountedRef = useRef(true);
   // Only the SOS segment needs second-by-second "Updated Xs ago" labels.
   const now = useNow(segment === 'sos' ? 1000 : 60000);
@@ -37,7 +48,7 @@ const SecurityDashboardScreen = ({ navigation }) => {
   const fetchAll = useCallback(async () => {
     const [statsRes, incRes, sosRes] = await Promise.allSettled([
       getIncidentStats(),
-      getIncidents({ limit: 50 }),
+      getIncidents(statusFilter === 'all' ? { limit: 50 } : { limit: 50, status: statusFilter }),
       getSOSAlerts(),
     ]);
     if (!mountedRef.current) return;
@@ -57,7 +68,28 @@ const SecurityDashboardScreen = ({ navigation }) => {
       nextErrors.sos = sosRes.reason?.message || 'Failed to load SOS alerts';
     }
     setErrors(nextErrors);
-  }, []);
+  }, [statusFilter]);
+
+  // Reload straight away when the status filter changes.
+  const firstFilterRun = useRef(true);
+  useEffect(() => {
+    if (firstFilterRun.current) {
+      firstFilterRun.current = false;
+      return;
+    }
+    fetchAll();
+  }, [fetchAll]);
+
+  const visibleIncidents = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return incidents;
+    return incidents.filter((i) =>
+      `${i.description || ''} ${(i.type || '').replace(/_/g, ' ')} ${i.severity || ''}`.toLowerCase().includes(q));
+  }, [incidents, search]);
+
+  const handleOpenIncident = useCallback((incident) => {
+    navigation.navigate('IncidentDetail', { incidentId: incident.incidentId, initialIncident: incident });
+  }, [navigation]);
 
   // Poll faster while an SOS is live so officers see the pin move.
   const pollMs = sosAlerts.length > 0 ? REFRESH_INTERVAL_ACTIVE_SOS_MS : REFRESH_INTERVAL_MS;
@@ -126,9 +158,9 @@ const SecurityDashboardScreen = ({ navigation }) => {
 
   const data = useMemo(() => {
     if (segment === 'sos') return sosAlerts;
-    if (segment === 'incidents') return incidents;
+    if (segment === 'incidents') return visibleIncidents;
     return recentSos;
-  }, [segment, sosAlerts, incidents, recentSos]);
+  }, [segment, sosAlerts, visibleIncidents, recentSos]);
 
   const keyExtractor = useCallback((item) => item.alertId || item.incidentId, []);
 
@@ -137,7 +169,14 @@ const SecurityDashboardScreen = ({ navigation }) => {
       return <SOSCard alert={item} now={now} onTrack={handleTrack} onRespond={handleSOSRespond} />;
     }
     if (segment === 'incidents') {
-      return <IncidentCard incident={item} onStatus={handleStatusUpdate} onDelete={handleDeleteIncident} />;
+      return (
+        <IncidentCard
+          incident={item}
+          onStatus={handleStatusUpdate}
+          onDelete={handleDeleteIncident}
+          onOpen={handleOpenIncident}
+        />
+      );
     }
     return (
       <View style={styles.historyCard}>
@@ -148,12 +187,14 @@ const SecurityDashboardScreen = ({ navigation }) => {
         <Text style={styles.historyTime}>{new Date(item.timestamp).toLocaleString()}</Text>
       </View>
     );
-  }, [segment, now, handleTrack, handleSOSRespond, handleStatusUpdate, handleDeleteIncident]);
+  }, [segment, now, handleTrack, handleSOSRespond, handleStatusUpdate, handleDeleteIncident, handleOpenIncident]);
 
   const segmentError = errors[segment];
   const emptyText = {
     sos: 'No active SOS alerts right now.',
-    incidents: 'No incident reports yet.',
+    incidents: search.trim() || statusFilter !== 'all'
+      ? 'No incidents match these filters.'
+      : 'No incident reports yet.',
     history: 'No past SOS alerts.',
   }[segment];
 
@@ -184,6 +225,39 @@ const SecurityDashboardScreen = ({ navigation }) => {
         segment={segment}
         onSelect={setSegment}
       />
+
+      {segment === 'incidents' && (
+        <View style={styles.filterBar}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search description or type"
+            placeholderTextColor={COLORS.grey}
+            value={search}
+            onChangeText={setSearch}
+            autoCorrect={false}
+            returnKeyType="search"
+            clearButtonMode="while-editing"
+            accessibilityLabel="Search incidents"
+          />
+          <View style={styles.filterRow}>
+            {STATUS_FILTERS.map((f) => {
+              const selected = statusFilter === f.value;
+              return (
+                <TouchableOpacity
+                  key={f.value}
+                  style={[styles.filterChip, selected && styles.filterChipSelected]}
+                  onPress={() => setStatusFilter(f.value)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={`Show ${f.label.toLowerCase()} incidents`}
+                >
+                  <Text style={[styles.filterChipText, selected && styles.filterChipTextSelected]}>{f.label}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+      )}
 
       <FlatList
         data={data}
@@ -223,6 +297,22 @@ const styles = StyleSheet.create({
   backButton: { width: 60 },
   backText: { color: COLORS.white, fontSize: 15, fontWeight: '600' },
   content: { padding: 12, paddingBottom: 32 },
+  filterBar: {
+    paddingHorizontal: 12, paddingVertical: 10, backgroundColor: COLORS.white,
+    borderBottomWidth: 1, borderBottomColor: COLORS.border,
+  },
+  searchInput: {
+    borderWidth: 1, borderColor: COLORS.border, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8,
+    fontSize: 14, backgroundColor: COLORS.greyLight, color: COLORS.text,
+  },
+  filterRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  filterChip: {
+    flex: 1, borderWidth: 1, borderColor: COLORS.border, borderRadius: 16,
+    paddingVertical: 6, alignItems: 'center',
+  },
+  filterChipSelected: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
+  filterChipText: { fontSize: 12, fontWeight: '600', color: COLORS.text },
+  filterChipTextSelected: { color: COLORS.white },
   emptyCard: {
     backgroundColor: COLORS.white, borderRadius: 12, padding: 14,
     marginBottom: 8, borderWidth: 1, borderColor: COLORS.border, alignItems: 'center',
