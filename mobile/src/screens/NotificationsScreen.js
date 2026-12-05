@@ -16,6 +16,7 @@ const getNotificationIcon = (type) => {
   switch (type) {
     case 'sos': return { emoji: '\u{1F6A8}', color: COLORS.danger, label: 'SOS' };
     case 'incident': return { emoji: '\u{26A0}', color: COLORS.warning, label: 'Incident' };
+    case 'announcement': return { emoji: '\u{1F4E2}', color: COLORS.secondary, label: 'Announcement' };
     default: return { emoji: '\u{1F514}', color: COLORS.primary, label: 'System' };
   }
 };
@@ -106,13 +107,14 @@ const NotificationsScreen = ({ navigation }) => {
         style={[styles.notifCard, !item.isRead && styles.unreadCard]}
         onPress={() => handleOpen(item)}
         accessibilityRole="button"
-        accessibilityLabel={`${icon.label} notification${item.isRead ? '' : ', unread'}: ${item.message}`}
+        accessibilityLabel={`${icon.label} notification${item.isRead ? '' : ', unread'}: ${item.title ? `${item.title}. ` : ''}${item.message}`}
         accessibilityHint={opens ? 'Opens the related screen' : undefined}
       >
         <View style={[styles.iconCircle, { backgroundColor: icon.color + '20' }]}>
           <Text style={styles.iconEmoji}>{icon.emoji}</Text>
         </View>
         <View style={styles.notifContent}>
+          {!!item.title && <Text style={styles.notifTitle}>{item.title}</Text>}
           <Text style={[styles.notifMessage, !item.isRead && styles.unreadText]}>{item.message}</Text>
           <Text style={styles.notifTime}>{timeAgo(item.timestamp)}</Text>
         </View>
@@ -187,6 +189,7 @@ const styles = StyleSheet.create({
   },
   iconEmoji: { fontSize: 20 },
   notifContent: { flex: 1 },
+  notifTitle: { fontSize: 14, fontWeight: '700', color: COLORS.text, marginBottom: 2 },
   notifMessage: { fontSize: 14, color: COLORS.text, lineHeight: 20 },
   unreadText: { fontWeight: '600' },
   notifTime: { fontSize: 12, color: COLORS.textSecondary, marginTop: 4 },
