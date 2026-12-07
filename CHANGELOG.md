@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — offline handling
+
+- The app now knows when the server cannot be reached (`services/connectivity.js`): every API call
+  reports whether it got an answer, and while unreachable a health request is retried every 10 s
+  and when the app returns to the foreground. No new native dependency.
+- A floating "No connection · Tap to retry" pill appears on every screen while offline, and the
+  Home status line stops claiming to be connected and shows the security number instead.
+- Screens that refresh on a timer reload the moment the connection returns.
+- An SOS that could not be sent is retried automatically when the connection returns; the idle SOS
+  screen warns that an alert may not get through and points to the call buttons.
+- An unsent incident report is saved on the phone as a draft and restored the next time the report
+  screen is opened; it is removed once sent, discarded, or when the account is deleted.
+
 ## Unreleased — staff tools
 
 - Manage Users screen for admins (Settings → Staff Tools): lists staff, searches every account by
