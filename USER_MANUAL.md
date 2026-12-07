@@ -520,6 +520,7 @@ were documented for end users.
 
 | Issue | Resolution |
 |---|---|
+| A grey **No connection** label appeared near the top of the screen. | The phone could not reach the Campus Safety server. The user checked Wi-Fi or mobile data and tapped the label to try again; it disappeared by itself once the connection returned. While it was shown, an SOS that could not be sent was retried automatically when the connection came back, and an unsent incident report was kept on the phone and restored the next time **Report Incident** was opened. In an emergency without a connection, the user called campus security using the number shown on the Home screen. |
 | The QR code in Expo Go failed to load the app. | The user verified that the phone and the developer machine were on the same Wi-Fi network. If they were not, the developer was asked to use the **tunnel** option in Expo's developer console. |
 | The map screen displayed a blank grey area. | The user tapped the **Locate Me** button and confirmed that location permission had been granted in the device's settings. |
 | "Could not reach security" appeared after triggering an SOS. | The user tapped **Retry**. If the retry also failed, the user tapped **Call Security** or **Call Police** on the same screen — the SOS screen was designed to work as a dialler even when the server was unreachable. |
