@@ -8,6 +8,7 @@ import { COLORS } from '../constants/theme';
 import { PRIVACY_POLICY_URL } from '../constants/config';
 import { useAuth } from '../context/AuthContext';
 import { useDevicePrefs } from '../context/DevicePrefsContext';
+import { useOnboarding } from '../context/OnboardingContext';
 import { auth } from '../services/firebase';
 import { checkEmailVerified, sendVerificationEmail } from '../services/account';
 import { getPushPermissionStatus } from '../services/push';
@@ -37,6 +38,7 @@ const NavRow = ({ label, hint, onPress, danger, last }) => (
 const SettingsScreen = ({ navigation }) => {
   const { user, signOut } = useAuth();
   const { prefs, setPref } = useDevicePrefs();
+  const { restart: restartOnboarding } = useOnboarding();
   const isStaff = user?.role === 'security' || user?.role === 'admin';
   const isAdmin = user?.role === 'admin';
 
@@ -270,7 +272,7 @@ const SettingsScreen = ({ navigation }) => {
         {/* About */}
         <Text style={styles.sectionTitle}>About</Text>
         <View style={styles.card}>
-          <View style={[styles.navRow, !!PRIVACY_POLICY_URL && styles.rowDivider]}>
+          <View style={[styles.navRow, styles.rowDivider]}>
             <AppLogo size={40} showName={false} style={{ marginRight: 12 }} />
             <View style={styles.rowText}>
               <Text style={styles.rowLabel}>{APP_NAME}</Text>
@@ -280,8 +282,14 @@ const SettingsScreen = ({ navigation }) => {
             </View>
           </View>
           {!!PRIVACY_POLICY_URL && (
-            <NavRow label="Privacy notice" hint="What the app collects and who can see it." onPress={openPrivacy} last />
+            <NavRow label="Privacy notice" hint="What the app collects and who can see it." onPress={openPrivacy} />
           )}
+          <NavRow
+            label="Show the introduction again"
+            hint="A short tour of what the app does."
+            onPress={restartOnboarding}
+            last
+          />
         </View>
 
         <TouchableOpacity

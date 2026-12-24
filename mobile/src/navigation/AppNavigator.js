@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationsContext';
+import { useOnboarding } from '../context/OnboardingContext';
 import { COLORS } from '../constants/theme';
 import OfflineBanner from '../components/OfflineBanner';
 import AppLogo from '../components/AppLogo';
@@ -20,6 +21,7 @@ import ForgotPasswordScreen from '../screens/ForgotPasswordScreen';
 import HomeScreen from '../screens/HomeScreen';
 import ReportIncidentScreen from '../screens/ReportIncidentScreen';
 import MyReportsScreen from '../screens/MyReportsScreen';
+import OnboardingScreen from '../screens/OnboardingScreen';
 import SOSScreen from '../screens/SOSScreen';
 import HeatmapScreen from '../screens/HeatmapScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
@@ -128,7 +130,18 @@ function AuthStack() {
 
 function AppStack() {
   const { user } = useAuth();
+  const { status: onboardingStatus } = useOnboarding();
   const isSecurityOrAdmin = user?.role === 'security' || user?.role === 'admin';
+
+  // First use of this account on this phone: the introduction is the only
+  // screen until it is finished or skipped.
+  if (onboardingStatus === 'needed') {
+    return (
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+      </Stack.Navigator>
+    );
+  }
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
@@ -162,8 +175,11 @@ function AppStack() {
 
 export default function AppNavigator() {
   const { user, loading } = useAuth();
+  const { status: onboardingStatus } = useOnboarding();
 
-  if (loading) {
+  // Also wait until we know whether the introduction is needed, so the app
+  // never flashes the Home screen before it.
+  if (loading || (user && onboardingStatus === 'loading')) {
     return (
       // Same blue as the splash screen, so the hand-over from it is seamless.
       <View

@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from './AuthContext';
+import { useOnboarding } from './OnboardingContext';
 import { updatePushToken, clearUserLocation } from '../services/api';
 import {
   installForegroundHandler,
@@ -23,6 +24,7 @@ const DevicePrefsContext = createContext(null);
 
 export const DevicePrefsProvider = ({ children }) => {
   const { user } = useAuth();
+  const { status: onboardingStatus } = useOnboarding();
   const [prefs, setPrefs] = useState({ safetyAlerts: true, shareLocation: false, loaded: false });
   const userRef = useRef(user);
   userRef.current = user;
@@ -60,7 +62,11 @@ export const DevicePrefsProvider = ({ children }) => {
   }, [registerPush]);
 
   // Push registration + tap routing while signed in and alerts are enabled.
-  const pushEnabled = Boolean(user?.uid && prefs.loaded && prefs.safetyAlerts);
+  // It waits for the introduction to finish, because registering shows the
+  // system permission prompt and the introduction explains it first.
+  const pushEnabled = Boolean(
+    user?.uid && prefs.loaded && prefs.safetyAlerts && onboardingStatus === 'done',
+  );
   useEffect(() => {
     if (!pushEnabled) return undefined;
     installForegroundHandler();

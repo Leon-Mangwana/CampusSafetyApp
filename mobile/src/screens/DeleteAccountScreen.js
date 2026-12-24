@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import { deleteMyAccount } from '../services/account';
 import { clearMyReports } from '../services/myReports';
 import { clearReportDraft } from '../services/reportDraft';
+import { resetOnboarding } from '../services/onboarding';
 import { friendlyAuthError } from '../utils/authErrors';
 
 const REMOVED = [
@@ -43,6 +44,7 @@ const DeleteAccountScreen = ({ navigation }) => {
     // without calling the API again. This returns the app to the sign-in screen.
     await clearMyReports(user?.uid);
     await clearReportDraft(user?.uid);
+    await resetOnboarding(user?.uid);
     await clearSession();
     Alert.alert('Account Deleted', 'Your account and personal data have been deleted.');
   };
