@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, SafeAreaView,
+  View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, SafeAreaView, ScrollView,
 } from 'react-native';
 import * as Location from 'expo-location';
 import { COLORS, DEFAULT_CAMPUS } from '../constants/theme';
@@ -8,14 +8,38 @@ import { getHeatmapData } from '../services/api';
 import LeafletMap from '../components/LeafletMap';
 import ErrorState from '../components/ErrorState';
 import { usePolling } from '../hooks/usePolling';
+import { useAuth } from '../context/AuthContext';
+import {
+  DEFAULT_FILTERS, PERIOD_OPTIONS, SEVERITY_OPTIONS, TYPE_OPTIONS,
+  hasActiveFilters, describeFilters, summariseResult, toQuery,
+} from '../utils/heatmapFilters';
 
-const FILTERS = [
-  { label: 'All', value: '' },
-  { label: 'Theft', value: 'theft' },
-  { label: 'Assault', value: 'assault' },
-  { label: 'Harassment', value: 'harassment' },
-  { label: 'Vandalism', value: 'vandalism' },
-];
+/** A horizontally scrolling row of single-choice chips. */
+const ChipRow = ({ label, options, value, onChange }) => (
+  <ScrollView
+    horizontal
+    showsHorizontalScrollIndicator={false}
+    contentContainerStyle={styles.chipRow}
+    accessibilityRole="radiogroup"
+    accessibilityLabel={label}
+  >
+    {options.map((option) => {
+      const selected = option.value === value;
+      return (
+        <TouchableOpacity
+          key={String(option.value)}
+          style={[styles.filterChip, selected && styles.filterChipActive]}
+          onPress={() => onChange(option.value)}
+          accessibilityRole="radio"
+          accessibilityState={{ selected }}
+          accessibilityLabel={option.label}
+        >
+          <Text style={[styles.filterChipText, selected && styles.filterChipTextActive]}>{option.label}</Text>
+        </TouchableOpacity>
+      );
+    })}
+  </ScrollView>
+);
 
 // Aggregated server data changes slowly; 30 s keeps the view fresh without
 // hammering the API from every open tab. Polling pauses when the tab is not
@@ -33,20 +57,24 @@ const MSU_LANDMARKS = [
 ];
 
 const HeatmapScreen = ({ route, navigation }) => {
-  const [activeFilter, setActiveFilter] = useState('');
+  const { user } = useAuth();
+  // Staff see every report as its own point; students see aggregated areas.
+  const staff = user?.role === 'security' || user?.role === 'admin';
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const setFilter = (key, value) => setFilters((prev) => ({ ...prev, [key]: value }));
   const [loading, setLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState('');
   const [pointCount, setPointCount] = useState(null);
   const [fetchError, setFetchError] = useState('');
   const [locationError, setLocationError] = useState('');
   const mapRef = useRef(null);
-  const filterRef = useRef(activeFilter);
-  filterRef.current = activeFilter;
+  const queryRef = useRef(null);
+  queryRef.current = toQuery(filters, { staff });
 
   const fetchData = useCallback(async ({ silent = true } = {}) => {
     if (!silent) setLoading(true);
     try {
-      const result = await getHeatmapData(filterRef.current);
+      const result = await getHeatmapData(queryRef.current);
       const points = result.dataPoints || [];
       mapRef.current?.post({ type: 'points', points });
       setPointCount(points.length);
@@ -62,10 +90,10 @@ const HeatmapScreen = ({ route, navigation }) => {
 
   const { refresh } = usePolling(fetchData, REFRESH_INTERVAL_MS);
 
-  // Refetch immediately when the filter changes.
+  // Refetch immediately when a filter changes.
   useEffect(() => {
     fetchData({ silent: false });
-  }, [activeFilter, fetchData]);
+  }, [filters, staff, fetchData]);
 
   // Hotspot focus from the Safety Stats screen. Cleared from route params so
   // navigating back and forth doesn't re-focus stale coords.
@@ -142,7 +170,7 @@ const HeatmapScreen = ({ route, navigation }) => {
         {!loading && !fetchError && pointCount === 0 && (
           <View style={styles.emptyBanner} pointerEvents="none">
             <Text style={styles.emptyBannerText}>
-              No {activeFilter ? FILTERS.find((f) => f.value === activeFilter)?.label.toLowerCase() : ''} hotspots in the last 90 days.
+              {staff ? 'No reports' : 'No hotspots'} for: {describeFilters(filters)}.
             </Text>
           </View>
         )}
@@ -172,31 +200,30 @@ const HeatmapScreen = ({ route, navigation }) => {
         </View>
       </View>
 
-      <View style={styles.filterRow}>
-        <Text style={styles.filterLabel}>Filter:</Text>
-        {FILTERS.map((f) => (
-          <TouchableOpacity
-            key={f.value}
-            style={[styles.filterChip, activeFilter === f.value && styles.filterChipActive]}
-            onPress={() => setActiveFilter(f.value)}
-            accessibilityRole="button"
-            accessibilityState={{ selected: activeFilter === f.value }}
-          >
-            <Text
-              style={[
-                styles.filterChipText,
-                activeFilter === f.value && styles.filterChipTextActive,
-              ]}
+      <View style={styles.filters}>
+        <View style={styles.summaryRow}>
+          <Text style={styles.summaryText} accessibilityLiveRegion="polite">
+            {summariseResult({ count: loading ? null : pointCount, staff, filters })}
+          </Text>
+          {hasActiveFilters(filters) && (
+            <TouchableOpacity
+              onPress={() => setFilters(DEFAULT_FILTERS)}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityRole="button"
+              accessibilityLabel="Reset filters"
             >
-              {f.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
+              <Text style={styles.resetText}>Reset</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+        <ChipRow label="Period" options={PERIOD_OPTIONS} value={filters.days} onChange={(v) => setFilter('days', v)} />
+        <ChipRow label="Incident type" options={TYPE_OPTIONS} value={filters.type} onChange={(v) => setFilter('type', v)} />
+        <ChipRow label="Severity" options={SEVERITY_OPTIONS} value={filters.severity} onChange={(v) => setFilter('severity', v)} />
       </View>
 
       <TouchableOpacity onPress={refresh} accessibilityRole="button" accessibilityLabel="Refresh heatmap now">
         <Text style={[styles.lastUpdated, fetchError && { color: COLORS.warning }]}>
-          {lastUpdated ? `Updated ${lastUpdated}` : 'Loading…'} · areas with 2+ reports · tap to refresh
+          {lastUpdated ? `Updated ${lastUpdated}` : 'Loading…'} · tap to refresh
         </Text>
       </TouchableOpacity>
     </SafeAreaView>
@@ -256,16 +283,17 @@ const styles = StyleSheet.create({
   legendItem: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 12 },
   legendDot: { width: 12, height: 12, borderRadius: 6, marginRight: 4 },
   legendText: { fontSize: 12, color: COLORS.textSecondary },
-  filterRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+  filters: { paddingTop: 8, borderTopWidth: 1, borderTopColor: COLORS.border },
+  summaryRow: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 16, marginBottom: 4,
   },
-  filterLabel: { fontSize: 13, fontWeight: '600', color: COLORS.text, marginRight: 8 },
+  summaryText: { flex: 1, fontSize: 12, fontWeight: '600', color: COLORS.text, marginRight: 12 },
+  resetText: { fontSize: 13, fontWeight: '700', color: COLORS.primary },
+  chipRow: { paddingHorizontal: 16, paddingVertical: 4 },
   filterChip: {
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 7,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -278,6 +306,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: COLORS.success,
     textAlign: 'center',
+    paddingTop: 4,
     paddingBottom: 8,
   },
 });
