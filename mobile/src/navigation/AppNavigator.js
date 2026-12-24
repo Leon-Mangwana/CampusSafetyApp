@@ -1,13 +1,15 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Text, View, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationsContext';
 import { COLORS } from '../constants/theme';
 import OfflineBanner from '../components/OfflineBanner';
+import AppLogo from '../components/AppLogo';
+import { APP_NAME } from '../constants/branding';
 
 // Auth Screens
 import LoginScreen from '../screens/LoginScreen';
@@ -163,13 +165,14 @@ export default function AppNavigator() {
 
   if (loading) {
     return (
+      // Same blue as the splash screen, so the hand-over from it is seamless.
       <View
-        style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.background }}
+        style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.primary }}
         accessibilityRole="progressbar"
-        accessibilityLabel="Loading Campus Safety"
+        accessibilityLabel={`Loading ${APP_NAME}`}
       >
-        <ActivityIndicator size="large" color={COLORS.primary} />
-        <Text style={{ marginTop: 12, fontSize: 14, color: COLORS.textSecondary }}>Loading…</Text>
+        <AppLogo variant="onBrand" size={88} />
+        <ActivityIndicator size="small" color={COLORS.white} style={{ marginTop: 28 }} />
       </View>
     );
   }
