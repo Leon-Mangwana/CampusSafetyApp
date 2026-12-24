@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — onboarding
+
+- A short introduction is shown the first time an account is used on a phone: what the app does
+  (different pages for students and for staff), then a page that explains the notification and
+  location permissions before the system asks for them. It can be skipped at any point.
+- The notification permission prompt no longer appears the instant someone signs in; push
+  registration waits until the introduction is finished or skipped.
+- Settings → About → "Show the introduction again".
+- Whether it has been seen is stored on the device per account (`services/onboarding.js`), so
+  existing users see it once after updating.
+
 ## Unreleased — branding
 
 - The app is now named "Campus Safety" on the phone (was "mobile").
