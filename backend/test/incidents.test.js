@@ -200,6 +200,31 @@ describe('incident routes', () => {
       const res = await request(ctx.app).get('/api/incidents/heatmap?type=assault').set('Authorization', as('student1'));
       expect(res.body.total).toBe(0); // the lone assault is hidden from students
     });
+
+    it('filters by severity and period, keeping the two-report minimum for students', async () => {
+      const get = (who, qs) => request(ctx.app).get(`/api/incidents/heatmap?${qs}`).set('Authorization', as(who));
+
+      // The theft cell holds one high and one low report: either severity
+      // alone leaves a single report, which students must not see.
+      expect((await get('student1', 'severity=high')).body.total).toBe(0);
+      expect((await get('officer1', 'severity=high&precision=full')).body.total).toBe(2);
+      expect((await get('officer1', 'severity=low&precision=full')).body.total).toBe(1);
+
+      const week = await get('student1', 'days=7');
+      expect(week.body.windowDays).toBe(7);
+      expect(week.body.total).toBe(1);
+      expect((await get('officer1', 'days=7&type=theft&precision=full')).body.total).toBe(2);
+      expect((await get('student1', '')).body.windowDays).toBe(90);
+    });
+
+    it('rejects unknown filter values', async () => {
+      const status = async (qs) =>
+        (await request(ctx.app).get(`/api/incidents/heatmap?${qs}`).set('Authorization', as('student1'))).status;
+      expect(await status('type=nonsense')).toBe(400);
+      expect(await status('severity=extreme')).toBe(400);
+      expect(await status('days=365')).toBe(400);
+      expect(await status('days=abc')).toBe(400);
+    });
   });
 
   describe('GET /api/incidents/stats', () => {

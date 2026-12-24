@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — heatmap filters
+
+- The campus map can be filtered by period (7, 30 or 90 days), by any of the nine incident types
+  (only four were offered before) and by severity. A line under the map says what is shown, with
+  a Reset when anything is changed from the defaults.
+- `GET /api/incidents/heatmap` accepts `days` (7, 30, 90) and `severity`, and now rejects unknown
+  `type`, `severity` and `days` values with 400 instead of returning an empty map.
+- Security and admin users now get individual reports on the map (`precision=full`, which the
+  server already supported but the app never requested). Students still see only areas with two
+  or more reports matching the filters.
+
 ## Unreleased — onboarding
 
 - A short introduction is shown the first time an account is used on a phone: what the app does

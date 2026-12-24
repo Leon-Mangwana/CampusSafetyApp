@@ -152,9 +152,21 @@ export const updateIncidentStatus = (id, status) =>
 export const deleteIncident = (id) =>
   apiRequest(`/incidents/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
-export const getHeatmapData = (type = '') => {
-  const query = type ? `?type=${encodeURIComponent(type)}` : '';
-  return apiRequest(`/incidents/heatmap${query}`);
+/**
+ * Heatmap points. All filters are optional:
+ *   type      an incident type
+ *   severity  'low' | 'medium' | 'high'
+ *   days      7 | 30 | 90 (server default 90)
+ *   precision 'full' for individual reports (staff only; ignored for students)
+ */
+export const getHeatmapData = ({ type, severity, days, precision } = {}) => {
+  const params = new URLSearchParams();
+  if (type) params.set('type', type);
+  if (severity) params.set('severity', severity);
+  if (days) params.set('days', String(days));
+  if (precision) params.set('precision', precision);
+  const query = params.toString();
+  return apiRequest(`/incidents/heatmap${query ? `?${query}` : ''}`);
 };
 
 export const getIncidentStats = () => apiRequest('/incidents/stats');

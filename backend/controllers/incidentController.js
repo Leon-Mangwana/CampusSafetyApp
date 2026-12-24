@@ -22,6 +22,8 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 const MAX_LIST_LIMIT = 100;
 const DEFAULT_LIST_LIMIT = 50;
 const HEATMAP_WINDOW_DAYS = 90;
+// Periods the heatmap can be narrowed to (days). The longest is the default.
+const HEATMAP_WINDOWS = [7, 30, 90];
 const STATS_WINDOW_DAYS = 90;
 const NEARBY_RADIUS_M = 500;
 
@@ -407,19 +409,37 @@ const deleteIncident = async (req, res) => {
 };
 
 /**
- * Heatmap data for the last 90 days.
+ * Heatmap data for the last 90 days, or `?days=7|30|90`.
  *
- * Students receive grid cells (~55 m) that aggregate at least two reports,
- * so no single report — and therefore no single reporter — can be located.
- * Staff may request `?precision=full` for per-incident points.
+ * Optional filters: `?type=` (an incident type) and `?severity=low|medium|high`.
+ *
+ * Students receive grid cells (~55 m) that aggregate at least two reports
+ * matching the filters, so no single report — and therefore no single
+ * reporter — can be located. Staff may request `?precision=full` for
+ * per-incident points.
  */
 const getHeatmapData = async (req, res) => {
   try {
-    const { type, precision } = req.query;
+    const { type, precision, severity, days } = req.query;
     const full = precision === 'full' && isStaff(req.userRole);
 
-    let incidents = await readIncidentsBetween(isoDaysAgo(HEATMAP_WINDOW_DAYS));
+    if (type && !isOneOf(type, INCIDENT_TYPES)) {
+      return res.status(400).json({ error: 'Invalid incident type.' });
+    }
+    if (severity && !isOneOf(severity, SEVERITIES)) {
+      return res.status(400).json({ error: 'Invalid severity.' });
+    }
+    let windowDays = HEATMAP_WINDOW_DAYS;
+    if (days !== undefined && days !== '') {
+      windowDays = Number(days);
+      if (!HEATMAP_WINDOWS.includes(windowDays)) {
+        return res.status(400).json({ error: `Period must be one of: ${HEATMAP_WINDOWS.join(', ')} days.` });
+      }
+    }
+
+    let incidents = await readIncidentsBetween(isoDaysAgo(windowDays));
     if (type) incidents = incidents.filter((i) => i.type === type);
+    if (severity) incidents = incidents.filter((i) => i.severity === severity);
 
     const now = Date.now();
     if (full) {
@@ -432,7 +452,7 @@ const getHeatmapData = async (req, res) => {
           type: i.type,
           severity: i.severity,
         }));
-      return res.json({ dataPoints, total: dataPoints.length, precision: 'full' });
+      return res.json({ dataPoints, total: dataPoints.length, precision: 'full', windowDays });
     }
 
     const cells = groupByCell(incidents, { weightOf: (i) => heatmapWeight(i, now) })
@@ -449,7 +469,7 @@ const getHeatmapData = async (req, res) => {
       total: cells.length,
       precision: 'grid',
       cellDegrees: DEFAULT_CELL_DEG,
-      windowDays: HEATMAP_WINDOW_DAYS,
+      windowDays,
     });
   } catch (error) {
     log.error('incident.heatmap_failed', { err: error });

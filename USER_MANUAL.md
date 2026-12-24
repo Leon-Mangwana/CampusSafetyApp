@@ -317,8 +317,15 @@ overlaid on an interactive OpenStreetMap campus map.
    risk circles. To protect reporters, each circle represented a zone
    of roughly 55 m containing **at least two** reports from the last 90
    days; a single report was never shown on its own.
-3. The student could filter by incident type using the **Filter** chips
-   (All, Theft, Assault, Harassment, Vandalism).
+3. The student could narrow the map using three rows of chips below
+   it: the **period** (7, 30 or 90 days), the **incident type** (all
+   nine types, scrolled sideways) and the **severity** (any, high,
+   medium or low). A line above the chips stated what was shown, for
+   example "2 areas with 2 or more reports · theft, last 30 days", and
+   **Reset** returned to the defaults. The two-report minimum applied
+   to whatever was selected, so a narrower filter could show fewer
+   areas. Security and administrator accounts saw each report as its
+   own point instead of aggregated areas.
 4. The **Locate Me** button (bottom-right) centred the map on the
    student's current GPS position.
 5. The heatmap refreshed every thirty seconds while the screen was
