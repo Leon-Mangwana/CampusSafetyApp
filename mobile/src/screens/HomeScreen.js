@@ -6,6 +6,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
 import { useSOSContext } from '../context/SOSContext';
+import { useOnline } from '../services/connectivity';
+import { getSecurityNumber } from '../constants/emergencyNumbers';
 
 const SAFETY_TIPS = [
   'Walk in well-lit areas and stay aware of your surroundings after dark.',
@@ -25,6 +27,7 @@ const greetingFor = (date) => {
 const HomeScreen = ({ navigation }) => {
   const { user } = useAuth();
   const sos = useSOSContext();
+  const online = useOnline();
   const sosTitle = sos.isActive ? 'SOS is active' : 'Emergency Alert';
   let sosSubtitle = 'Alert campus security instantly';
   if (sos.isActive) {
@@ -64,9 +67,13 @@ const HomeScreen = ({ navigation }) => {
             </View>
           </View>
 
-          <View style={styles.statusBanner}>
-            <View style={styles.statusDot} />
-            <Text style={styles.statusText}>Connected — campus safety network active</Text>
+          <View style={styles.statusBanner} accessibilityLiveRegion="polite">
+            <View style={[styles.statusDot, !online && styles.statusDotOffline]} />
+            <Text style={styles.statusText}>
+              {online
+                ? 'Connected — campus safety network active'
+                : `No connection — in an emergency call ${getSecurityNumber()}`}
+            </Text>
           </View>
         </LinearGradient>
 
@@ -198,6 +205,7 @@ const styles = StyleSheet.create({
     width: 8, height: 8, borderRadius: 4,
     backgroundColor: '#7CFC8B', marginRight: 8,
   },
+  statusDotOffline: { backgroundColor: '#FFB74D' },
   statusText: { color: COLORS.white, fontSize: 12, fontWeight: '500' },
 
   sosButton: {
