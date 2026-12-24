@@ -13,6 +13,8 @@ import { checkEmailVerified, sendVerificationEmail } from '../services/account';
 import { getPushPermissionStatus } from '../services/push';
 import { friendlyAuthError } from '../utils/authErrors';
 import { minContactsForRole } from '../utils/profileForm';
+import { APP_NAME, APP_TAGLINE } from '../constants/branding';
+import AppLogo from '../components/AppLogo';
 
 const APP_VERSION = Constants.expoConfig?.version || '';
 
@@ -269,9 +271,12 @@ const SettingsScreen = ({ navigation }) => {
         <Text style={styles.sectionTitle}>About</Text>
         <View style={styles.card}>
           <View style={[styles.navRow, !!PRIVACY_POLICY_URL && styles.rowDivider]}>
+            <AppLogo size={40} showName={false} style={{ marginRight: 12 }} />
             <View style={styles.rowText}>
-              <Text style={styles.rowLabel}>Campus Safety</Text>
-              <Text style={styles.rowHint}>{APP_VERSION ? `Version ${APP_VERSION}` : 'Development build'}</Text>
+              <Text style={styles.rowLabel}>{APP_NAME}</Text>
+              <Text style={styles.rowHint}>
+                {APP_TAGLINE}{APP_VERSION ? ` · Version ${APP_VERSION}` : ''}
+              </Text>
             </View>
           </View>
           {!!PRIVACY_POLICY_URL && (

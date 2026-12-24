@@ -23,4 +23,9 @@ module.exports = [
     files: ['**/__tests__/**/*.js', 'jest.setup.js', 'jest.config.js', 'eslint.config.js'],
     languageOptions: { globals: { ...globals.jest, ...globals.node } },
   },
+  {
+    // Build-time scripts run in Node, not in the app.
+    files: ['scripts/**/*.js'],
+    languageOptions: { globals: { ...globals.node } },
+  },
 ];

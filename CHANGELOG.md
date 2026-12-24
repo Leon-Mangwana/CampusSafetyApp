@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — branding
+
+- The app is now named "Campus Safety" on the phone (was "mobile").
+- Real icon set replacing the Expo placeholders: app icon, Android adaptive icon with a themed
+  (monochrome) variant, splash mark on the brand blue, status-bar notification icon and web
+  favicon. Drawn by `mobile/scripts/generate-icons.js` (no dependencies).
+- In-app logo (`AppLogo`) on the sign-in screen, the loading screen and Settings → About; the
+  loading screen matches the splash colour.
+- `slug` and `android.package` are unchanged.
+
 ## Unreleased — settings polish
 
 - Profile editing moved to its own Edit Profile screen: errors appear under the field, the Save

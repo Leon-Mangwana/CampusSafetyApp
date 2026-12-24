@@ -68,7 +68,12 @@ role change.
    national numbers.
 2. Set `EXPO_PUBLIC_API_URL=https://<your-api-host>/api` in the EAS build profile (`eas.json` →
    `build.production.env`) or a `.env` file. A production bundle without it refuses to start.
-3. Bump `version` in `mobile/app.json`.
+3. Bump `version` in `mobile/app.json`. The app's display name (`expo.name`, "Campus Safety") and
+   icons live there too. The icon set in `mobile/assets` is drawn by
+   `node mobile/scripts/generate-icons.js`; to use the university's own artwork, replace those PNG
+   files (same names and sizes) instead of running the script. Leave `slug` and
+   `android.package` alone unless you mean to: the slug is tied to the EAS project, and changing
+   the package after publishing makes Google Play treat the app as a different one.
 4. `eas build --profile production --platform android` (and `ios` if applicable).
 5. Google Play requires a **privacy policy URL**; publish `docs/PRIVACY.md` and declare the
    location permission ("safety alerts for nearby incidents, foreground only"). Set the same

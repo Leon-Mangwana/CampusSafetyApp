@@ -6,6 +6,7 @@ import {
 import { signInWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
 import { auth } from '../services/firebase';
 import { COLORS } from '../constants/theme';
+import { APP_NAME } from '../constants/branding';
 import { useAuth } from '../context/AuthContext';
 import { registerUser } from '../services/api';
 import {
@@ -164,7 +165,7 @@ const RegisterScreen = ({ navigation }) => {
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <Text style={styles.title}>Create Account</Text>
-          <Text style={styles.subtitle}>Join the Campus Safety community</Text>
+          <Text style={styles.subtitle}>Join the {APP_NAME} community</Text>
         </View>
 
         <View style={styles.form}>
