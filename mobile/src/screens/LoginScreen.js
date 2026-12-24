@@ -12,6 +12,7 @@ import { getProfile } from '../services/api';
 import { isValidEmail } from '../utils/validators';
 import { friendlyAuthError } from '../utils/authErrors';
 import PasswordInput from '../components/PasswordInput';
+import AppLogo from '../components/AppLogo';
 
 const ADMIN_ROLES = ['admin', 'security'];
 
@@ -137,9 +138,7 @@ const LoginScreen = ({ navigation }) => {
     >
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <View style={[styles.logoBadge, isAdminTab && { backgroundColor: COLORS.primaryDark }]}>
-            <Text style={styles.logoText}>Campus Safety</Text>
-          </View>
+          <AppLogo tileColor={isAdminTab ? COLORS.primaryDark : COLORS.primary} style={styles.logo} />
           <Text style={styles.title}>Welcome Back</Text>
           <Text style={styles.subtitle}>
             {isAdminTab ? 'Admin / Security portal' : 'Sign in with your university email'}
@@ -245,14 +244,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.white },
   scrollContent: { flexGrow: 1, justifyContent: 'center', padding: 24 },
   header: { alignItems: 'center', marginBottom: 32 },
-  logoBadge: {
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    borderRadius: 8,
-    marginBottom: 16,
-  },
-  logoText: { color: COLORS.white, fontSize: 18, fontWeight: '700' },
+  logo: { marginBottom: 20 },
   title: { fontSize: 24, fontWeight: '700', color: COLORS.text, marginBottom: 4 },
   subtitle: { fontSize: 14, color: COLORS.textSecondary },
   form: { width: '100%' },
