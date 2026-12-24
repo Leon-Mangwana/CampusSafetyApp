@@ -78,6 +78,20 @@ export const registerForPushAsync = async () => {
 };
 
 /**
+ * Current notification permission: 'granted' | 'denied' | 'undetermined', or
+ * null when it cannot be read (web, unsupported device). Never prompts and
+ * never throws.
+ */
+export const getPushPermissionStatus = async () => {
+  try {
+    const { status } = await Notifications.getPermissionsAsync();
+    return status || null;
+  } catch {
+    return null;
+  }
+};
+
+/**
  * Subscribe to notification taps. `onTap(data)` receives the notification's
  * data payload ({ type, alertId, incidentId }). Returns an unsubscribe fn.
  */

@@ -340,10 +340,21 @@ filter chips.
 
 1. The student tapped the **Settings** tab in the bottom navigation
    bar (or the gear icon in any screen header).
-2. The screen allowed the student to:
-   - Update their **full name** and **phone number**.
-   - Edit their three **emergency contacts**.
-   - Toggle **Safety alerts** (push notifications) on or off.
+2. The top of the screen showed the student's name, email address,
+   phone number and role, followed by their **emergency contacts**. A
+   yellow notice appeared when fewer than three contacts were saved.
+3. The student tapped **Edit profile** to change their **full name**,
+   **phone number** and **emergency contacts** (at least three, at
+   most five). Any problem was shown in red under the field concerned
+   when the student tapped **Save Changes**. If the student tried to
+   leave with unsaved changes, the application asked whether to keep
+   editing or discard them. Security and administrator accounts were
+   not required to add emergency contacts.
+4. The screen also allowed the student to:
+   - Toggle **Safety alerts** (push notifications) on or off. If
+     notifications had been blocked for the application in the phone's
+     own settings, a notice said so and offered **Open phone
+     settings**.
    - Toggle **Share approximate location**. This was **off by
      default**. When switched on, the application sent the phone's
      position, rounded to about 10 m, to the server every five minutes
@@ -361,6 +372,8 @@ filter chips.
      removed their name and phone number from past SOS alerts, and
      closed any open SOS alert. Anonymous incident reports were kept.
      Security and administrator accounts could not be deleted this way.
+   - See the application **version** and, where the institution had
+     published it, open the **Privacy notice**.
    - **Sign out** of the application. Signing out ended the session on
      the device and stopped push notifications to it.
 

@@ -71,7 +71,9 @@ role change.
 3. Bump `version` in `mobile/app.json`.
 4. `eas build --profile production --platform android` (and `ios` if applicable).
 5. Google Play requires a **privacy policy URL**; publish `docs/PRIVACY.md` and declare the
-   location permission ("safety alerts for nearby incidents, foreground only").
+   location permission ("safety alerts for nearby incidents, foreground only"). Set the same
+   address as `EXPO_PUBLIC_PRIVACY_URL` in the build environment so Settings → About shows a
+   "Privacy notice" link; without it the link is hidden.
 6. Google Play also requires an **account deletion** path. In-app deletion is at Settings →
    Account → Delete account. The Data safety form additionally asks for a web link where someone
    can request deletion without the app: use the published privacy policy page, which gives the

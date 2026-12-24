@@ -8,4 +8,5 @@ jest.mock('./src/services/firebase', () => ({ auth: { currentUser: null } }));
 jest.mock('./src/constants/config', () => ({
   API_BASE_URL: 'http://test.local/api',
   FIREBASE_CONFIG: {},
+  PRIVACY_POLICY_URL: '',
 }));
