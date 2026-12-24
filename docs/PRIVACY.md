@@ -23,6 +23,9 @@ phone (their reference, type and time — not the description) **on that phone o
 Reports" screen uses those references to ask the server for each report's progress. The list is
 removed when you delete your account or uninstall the app.
 
+If a report cannot be sent because there is no connection, its type and description are kept on
+your phone as a draft until you send or discard it.
+
 ## What we do not do
 
 - We do not track your location in the background. Approximate location sharing works only while

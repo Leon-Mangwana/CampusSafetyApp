@@ -7,13 +7,21 @@ import ContactList from './ContactList';
 import ScreenHeader from '../../components/ScreenHeader';
 import { HOLD_MS } from './useSOS';
 
-const SOSIdleView = ({ user, onBack, holdProgress, gpsSignal, locationLine, onPressIn, onPressOut, onLongPress }) => (
+const SOSIdleView = ({ user, onBack, offline, holdProgress, gpsSignal, locationLine, onPressIn, onPressOut, onLongPress }) => (
   <SafeAreaView style={styles.container}>
     <ScreenHeader title="Emergency SOS" color={COLORS.danger} onBack={onBack} />
 
     <View style={styles.content}>
       <Text style={styles.title}>EMERGENCY SOS</Text>
       <Text style={styles.subtitle}>Press and hold the button below</Text>
+      {offline && (
+        <View style={styles.offlineBox} accessibilityRole="alert">
+          <Text style={styles.offlineText}>
+            No connection. An SOS may not reach security right now — call them using the buttons
+            below. You can still press SOS; the app keeps trying to send it.
+          </Text>
+        </View>
+      )}
 
       <View style={styles.sosWrapper}>
         <View style={[styles.progressRing, { borderColor: `rgba(211,47,47,${Math.max(holdProgress, 0.2)})` }]}>
@@ -61,6 +69,11 @@ const styles = StyleSheet.create({
   content: { flex: 1, alignItems: 'center', padding: 24, paddingTop: 32 },
   title: { fontSize: 22, fontWeight: '700', color: COLORS.danger },
   subtitle: { fontSize: 14, color: COLORS.textSecondary, marginTop: 4 },
+  offlineBox: {
+    backgroundColor: '#FFF3CD', borderRadius: 8, padding: 12, marginTop: 12, alignSelf: 'stretch',
+    borderLeftWidth: 4, borderLeftColor: COLORS.warning,
+  },
+  offlineText: { color: '#856404', fontSize: 13, fontWeight: '600', lineHeight: 18 },
   sosWrapper: { marginVertical: 32 },
   progressRing: {
     width: 180, height: 180, borderRadius: 90, borderWidth: 4,

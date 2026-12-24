@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { subscribe as subscribeToConnectivity } from '../services/connectivity';
 
 /**
  * Run `callback` immediately and then every `intervalMs`, but only while the
@@ -59,6 +60,12 @@ export const usePolling = (callback, intervalMs, { enabled = true, immediate = t
     });
     return () => sub.remove();
   }, [start, stop]);
+
+  // Refresh the moment the connection comes back instead of waiting for the
+  // next tick, so stale lists and error states clear by themselves.
+  useEffect(() => subscribeToConnectivity((online) => {
+    if (online) start();
+  }), [start]);
 
   // Manual trigger (pull-to-refresh, button).
   const refresh = useCallback(() => callbackRef.current(), []);

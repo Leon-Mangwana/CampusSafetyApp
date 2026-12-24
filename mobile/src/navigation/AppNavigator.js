@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationsContext';
 import { COLORS } from '../constants/theme';
+import OfflineBanner from '../components/OfflineBanner';
 
 // Auth Screens
 import LoginScreen from '../screens/LoginScreen';
@@ -171,5 +172,10 @@ export default function AppNavigator() {
     );
   }
 
-  return user ? <AppStack /> : <AuthStack />;
+  return (
+    <View style={{ flex: 1 }}>
+      {user ? <AppStack /> : <AuthStack />}
+      <OfflineBanner />
+    </View>
+  );
 }

@@ -3,6 +3,7 @@ import { Alert, AppState, Linking, Platform, Vibration } from 'react-native';
 import * as Location from 'expo-location';
 import { triggerSOS, cancelSOSAlert, updateSOSLocation, getMySOSAlert } from '../../services/api';
 import { getSecurityNumber, getSecurityLabel } from '../../constants/emergencyNumbers';
+import { subscribe as subscribeToConnectivity } from '../../services/connectivity';
 
 export const HOLD_MS = 3000;
 const HOLD_TICK_MS = 50;
@@ -341,6 +342,14 @@ export const useSOS = (user) => {
     if (fix.coords) setFix(fix.coords, fix.source);
     await sendAlert(fix.coords || locationRef.current, fix.coords ? fix.source : sourceRef.current);
   }, [adoptOpenAlert, sendAlert, setFix]);
+
+  // An SOS that could not be sent is retried by itself the moment the
+  // connection returns; the student should not have to notice and tap Retry.
+  const autoRetryRef = useRef({ should: false, retry });
+  autoRetryRef.current = { should: isActive && backendStatus === 'failed', retry };
+  useEffect(() => subscribeToConnectivity((online) => {
+    if (online && autoRetryRef.current.should) autoRetryRef.current.retry();
+  }), []);
 
   const cancel = useCallback(() => {
     Alert.alert('Cancel SOS', 'Are you sure you want to cancel the SOS alert?', [

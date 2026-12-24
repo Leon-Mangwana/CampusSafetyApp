@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { auth } from './firebase';
 import { API_BASE_URL } from '../constants/config';
+import { reportReachable, reportUnreachable } from './connectivity';
 
 const DEFAULT_TIMEOUT_MS = 15000;
 const SOS_TIMEOUT_MS = 10000;
@@ -79,12 +80,16 @@ const apiRequest = async (endpoint, options = {}) => {
     });
   } catch (err) {
     clearTimeout(timer);
+    // Feeds the app-wide "No connection" state (services/connectivity.js).
+    reportUnreachable();
     if (err?.name === 'AbortError') {
       throw new ApiError('The request timed out. Check your connection.', { code: 'timeout' });
     }
     throw new ApiError('Could not reach the server. Check your connection.', { code: 'network' });
   }
   clearTimeout(timer);
+  // Any answer, even an error, means the server can be reached.
+  reportReachable();
 
   const data = await parseBody(response);
 
