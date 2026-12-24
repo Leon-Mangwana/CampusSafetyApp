@@ -92,6 +92,21 @@ export const getPushPermissionStatus = async () => {
 };
 
 /**
+ * Show the system notification prompt (if it has not been answered yet) and
+ * return the resulting status, or null when unavailable. Never throws.
+ */
+export const requestPushPermission = async () => {
+  try {
+    const existing = await Notifications.getPermissionsAsync();
+    if (existing.status === 'granted') return 'granted';
+    const { status } = await Notifications.requestPermissionsAsync();
+    return status || null;
+  } catch {
+    return null;
+  }
+};
+
+/**
  * Subscribe to notification taps. `onTap(data)` receives the notification's
  * data payload ({ type, alertId, incidentId }). Returns an unsubscribe fn.
  */
