@@ -59,3 +59,9 @@ const buildApiUrl = () => {
 };
 
 export const API_BASE_URL = buildApiUrl();
+
+// Public web address of the privacy notice (docs/PRIVACY.md, once published).
+// Set EXPO_PUBLIC_PRIVACY_URL at build time; Settings shows a "Privacy notice"
+// link only when this is set, so a build never links to a page that does not
+// exist.
+export const PRIVACY_POLICY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL || '';
