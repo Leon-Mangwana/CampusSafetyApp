@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — settings polish
+
+- Profile editing moved to its own Edit Profile screen: errors appear under the field, the Save
+  button shows progress and is disabled until something changes, the form always starts from the
+  saved profile, and leaving with unsaved changes asks first.
+- Staff accounts can now save their profile without emergency contacts or a phone number
+  (previously three contacts were demanded of everyone). Students still need three.
+- Settings is regrouped: profile, emergency contacts (with a notice when a student has too few),
+  staff tools, privacy and alerts, account, about.
+- Settings warns when safety alerts are on but notifications are blocked in the phone's settings,
+  with a shortcut to those settings.
+- About shows the real app version, and a Privacy notice link when `EXPO_PUBLIC_PRIVACY_URL` is set.
+- Sign out explains what it does, shows progress, and is no longer styled as the primary action.
+
 ## Unreleased — offline handling
 
 - The app now knows when the server cannot be reached (`services/connectivity.js`): every API call
