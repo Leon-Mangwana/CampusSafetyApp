@@ -160,6 +160,25 @@ Returning users signed in as follows.
 
 ---
 
+### A.4.4 First-Time Introduction
+
+The first time an account was used on a phone, the application showed
+a short introduction before the main screens.
+
+1. Four pages explained what the application did. Students saw the
+   emergency SOS, anonymous reporting and the campus map; security
+   staff saw how SOS alerts, incident reports and announcements were
+   handled. The user tapped **Next** to continue, **Back** to return,
+   or **Skip** to leave the introduction at any point.
+2. The last page explained the two permissions the application used,
+   **Notifications** and **Location**. Tapping **Allow** on either
+   opened the phone's own permission prompt. Both were optional and
+   could be changed later in the phone's settings.
+3. The user tapped **Get Started** to open the application.
+
+The introduction could be viewed again from **Settings → About → Show
+the introduction again**.
+
 ## A.5 Student User Guide
 
 ### A.5.1 Home Screen Overview
