@@ -3,6 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import './src/utils/alertPolyfill';
 import { AuthProvider } from './src/context/AuthContext';
+import { OnboardingProvider } from './src/context/OnboardingContext';
 import { DevicePrefsProvider } from './src/context/DevicePrefsContext';
 import { SOSProvider } from './src/context/SOSContext';
 import { NotificationsProvider } from './src/context/NotificationsContext';
@@ -14,6 +15,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
+        <OnboardingProvider>
         <DevicePrefsProvider>
           <SOSProvider>
             <NotificationsProvider>
@@ -29,6 +31,7 @@ export default function App() {
             </NotificationsProvider>
           </SOSProvider>
         </DevicePrefsProvider>
+        </OnboardingProvider>
       </AuthProvider>
     </ErrorBoundary>
   );
