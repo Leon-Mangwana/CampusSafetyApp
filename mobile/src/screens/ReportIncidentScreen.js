@@ -10,6 +10,7 @@ import LocationPickerModal from '../components/LocationPickerModal';
 import { useAuth } from '../context/AuthContext';
 import { submitIncidentReport } from '../services/api';
 import { addMyReport } from '../services/myReports';
+import { getReportDraft, saveReportDraft, clearReportDraft } from '../services/reportDraft';
 import { severityForReport, isLikelyEnglish, seemsLikeIncidentDescription } from '../utils/severityClassifier';
 
 // Short rationale shown next to the auto-detected severity so the reporter
@@ -34,6 +35,44 @@ const ReportIncidentScreen = ({ navigation }) => {
   const [loading, setLoading] = useState(false);
   // A slow GPS fix must not overwrite a spot the reporter has since chosen.
   const manualRef = useRef(false);
+
+  // Unsent text is kept on the phone (services/reportDraft.js) so it survives
+  // a lost connection or the app being closed.
+  const uid = user?.uid;
+  const [draftRestored, setDraftRestored] = useState(false);
+  const draftReadyRef = useRef(false);
+  const sentRef = useRef(false);
+  const typedRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    getReportDraft(uid).then((draft) => {
+      if (cancelled) return;
+      // Don't overwrite anything typed while the draft was loading.
+      if (draft && !typedRef.current) {
+        setIncidentType(draft.type);
+        setDescription(draft.description);
+        setDraftRestored(true);
+      }
+      draftReadyRef.current = true;
+    });
+    return () => { cancelled = true; };
+  }, [uid]);
+
+  useEffect(() => {
+    if (!draftReadyRef.current || sentRef.current) return undefined;
+    const timer = setTimeout(() => {
+      if (!sentRef.current) saveReportDraft(uid, { type: incidentType, description });
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [uid, incidentType, description]);
+
+  const discardDraft = () => {
+    setIncidentType('');
+    setDescription('');
+    setDraftRestored(false);
+    clearReportDraft(uid);
+  };
 
   // Severity is derived, never picked by the student. It updates live as the
   // user types or changes incident type. We still show it so the reporter
@@ -131,6 +170,9 @@ const ReportIncidentScreen = ({ navigation }) => {
         locationSource: locationSource || 'gps',
       });
 
+      sentRef.current = true;
+      await clearReportDraft(uid);
+
       // Remember the ID on this phone only, so the status can be shown under
       // "My Reports" without the server knowing who sent the report.
       await addMyReport(user?.uid, {
@@ -148,7 +190,15 @@ const ReportIncidentScreen = ({ navigation }) => {
         ]
       );
     } catch (error) {
-      Alert.alert('Error', error.message || 'Failed to submit report. Please try again.');
+      if (error?.code === 'network' || error?.code === 'timeout') {
+        await saveReportDraft(uid, { type: incidentType, description });
+        Alert.alert(
+          'Not Sent — No Connection',
+          'Your report could not be sent. It is saved on this phone: come back to this screen when you are online and send it again. If someone is in danger now, call campus security.',
+        );
+      } else {
+        Alert.alert('Error', error.message || 'Failed to submit report. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -162,6 +212,15 @@ const ReportIncidentScreen = ({ navigation }) => {
         <Text style={styles.sectionTitle}>Report an Incident</Text>
         <Text style={styles.anonymousNote}>Your identity will remain anonymous</Text>
 
+        {draftRestored && (
+          <View style={styles.draftBanner}>
+            <Text style={styles.draftText}>We kept the report you had not sent yet.</Text>
+            <TouchableOpacity onPress={discardDraft} accessibilityRole="button" accessibilityLabel="Discard the saved report">
+              <Text style={styles.draftDiscard}>Discard</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* Incident Type */}
         <Text style={styles.label}>Incident Type *</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.typeScroll}>
@@ -172,7 +231,7 @@ const ReportIncidentScreen = ({ navigation }) => {
                 styles.typeChip,
                 incidentType === type.value && styles.typeChipSelected,
               ]}
-              onPress={() => setIncidentType(type.value)}
+              onPress={() => { typedRef.current = true; setIncidentType(type.value); }}
             >
               <Text
                 style={[
@@ -197,7 +256,7 @@ const ReportIncidentScreen = ({ navigation }) => {
           placeholder="e.g. I saw someone breaking a window at the library entrance..."
           placeholderTextColor={COLORS.grey}
           value={description}
-          onChangeText={setDescription}
+          onChangeText={(v) => { typedRef.current = true; setDescription(v); }}
           multiline
           numberOfLines={4}
           textAlignVertical="top"
@@ -312,6 +371,13 @@ const styles = StyleSheet.create({
   content: { padding: 20, paddingBottom: 40 },
   sectionTitle: { fontSize: 20, fontWeight: '700', color: COLORS.text },
   anonymousNote: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4, marginBottom: 20 },
+  draftBanner: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    backgroundColor: '#E3F2FD', borderRadius: 8, padding: 12, marginBottom: 4,
+    borderLeftWidth: 4, borderLeftColor: COLORS.primary,
+  },
+  draftText: { flex: 1, fontSize: 13, color: COLORS.text, marginRight: 12 },
+  draftDiscard: { fontSize: 13, fontWeight: '700', color: COLORS.primary },
   label: { fontSize: 14, fontWeight: '600', color: COLORS.text, marginBottom: 8, marginTop: 16 },
   typeScroll: { marginBottom: 8 },
   typeChip: {
