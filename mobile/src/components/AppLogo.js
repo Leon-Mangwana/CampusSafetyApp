@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import { APP_NAME } from '../constants/branding';
 
 /**
@@ -12,9 +12,10 @@ import { APP_NAME } from '../constants/branding';
  * the default is for light backgrounds (blue tile, white shield).
  */
 const AppLogo = ({ size = 72, showName = true, variant = 'default', tileColor, style }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const onBrand = variant === 'onBrand';
-  const tile = tileColor || (onBrand ? COLORS.white : COLORS.primary);
-  const glyph = onBrand ? COLORS.primary : COLORS.white;
+  const tile = tileColor || (onBrand ? colors.white : colors.primary);
+  const glyph = onBrand ? colors.primary : colors.white;
   return (
     <View style={[styles.wrap, style]} accessible accessibilityRole="image" accessibilityLabel={APP_NAME}>
       <View
@@ -23,13 +24,13 @@ const AppLogo = ({ size = 72, showName = true, variant = 'default', tileColor, s
         <Ionicons name="shield-checkmark" size={size * 0.6} color={glyph} />
       </View>
       {showName && (
-        <Text style={[styles.name, { color: onBrand ? COLORS.white : COLORS.text }]}>{APP_NAME}</Text>
+        <Text style={[styles.name, { color: onBrand ? colors.white : colors.text }]}>{APP_NAME}</Text>
       )}
     </View>
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = () => StyleSheet.create({
   wrap: { alignItems: 'center' },
   tile: {
     alignItems: 'center', justifyContent: 'center',
