@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { COLORS } from '../constants/theme';
+import { COLORS, readableOnSurface } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 
 const capitalise = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 
@@ -20,14 +21,18 @@ const SEVERITY_COLORS = {
 
 // Text labels accompany colour so severity/status are not conveyed by colour
 // alone (WCAG 1.4.1).
-const Badge = ({ label, color, accessibilityLabel }) => (
-  <View
-    style={[styles.badge, { backgroundColor: color + '20', borderColor: color }]}
-    accessibilityLabel={accessibilityLabel || label}
-  >
-    <Text style={[styles.text, { color }]}>{label}</Text>
-  </View>
-);
+const Badge = ({ label, color, accessibilityLabel }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
+  const tone = readableOnSurface(colors, color);
+  return (
+    <View
+      style={[styles.badge, { backgroundColor: tone + '20', borderColor: tone }]}
+      accessibilityLabel={accessibilityLabel || label}
+    >
+      <Text style={[styles.text, { color: tone }]}>{label}</Text>
+    </View>
+  );
+};
 
 export const StatusBadge = ({ status }) => (
   <Badge
@@ -45,7 +50,7 @@ export const SeverityBadge = ({ severity }) => (
   />
 );
 
-const styles = StyleSheet.create({
+const createStyles = () => StyleSheet.create({
   badge: {
     borderRadius: 12,
     paddingHorizontal: 10,
