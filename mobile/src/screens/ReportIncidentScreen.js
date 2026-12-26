@@ -4,7 +4,8 @@ import {
   ScrollView, Alert, ActivityIndicator, SafeAreaView,
 } from 'react-native';
 import * as Location from 'expo-location';
-import { COLORS, INCIDENT_TYPES, SEVERITY_LEVELS } from '../constants/theme';
+import { INCIDENT_TYPES, SEVERITY_LEVELS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import ScreenHeader from '../components/ScreenHeader';
 import LocationPickerModal from '../components/LocationPickerModal';
 import { useAuth } from '../context/AuthContext';
@@ -24,6 +25,7 @@ const SEVERITY_HINTS = {
 const SEVERITY_LABEL = { low: 'Low', medium: 'Medium', high: 'High' };
 
 const ReportIncidentScreen = ({ navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const { user } = useAuth();
   const [incidentType, setIncidentType] = useState('');
   const [description, setDescription] = useState('');
@@ -83,8 +85,8 @@ const ReportIncidentScreen = ({ navigation }) => {
   );
   const severityColor = useMemo(() => {
     const entry = SEVERITY_LEVELS.find((s) => s.value === severity);
-    return entry?.color || COLORS.grey;
-  }, [severity]);
+    return entry?.color || colors.grey;
+  }, [severity, colors.grey]);
   const hasEnoughText = description.trim().length >= 10;
   const isEnglish = useMemo(() => isLikelyEnglish(description), [description]);
   const looksLikeIncident = useMemo(
@@ -254,7 +256,7 @@ const ReportIncidentScreen = ({ navigation }) => {
         <TextInput
           style={styles.textArea}
           placeholder="e.g. I saw someone breaking a window at the library entrance..."
-          placeholderTextColor={COLORS.grey}
+          placeholderTextColor={colors.grey}
           value={description}
           onChangeText={(v) => { typedRef.current = true; setDescription(v); }}
           multiline
@@ -277,14 +279,14 @@ const ReportIncidentScreen = ({ navigation }) => {
           style={[
             styles.severityBadge,
             {
-              borderColor: severityIsValid ? severityColor : COLORS.border,
-              backgroundColor: severityIsValid ? severityColor + '15' : COLORS.greyLight,
+              borderColor: severityIsValid ? severityColor : colors.border,
+              backgroundColor: severityIsValid ? severityColor + '15' : colors.greyLight,
             },
           ]}
         >
-          <View style={[styles.severityDot, { backgroundColor: severityIsValid ? severityColor : COLORS.grey }]} />
+          <View style={[styles.severityDot, { backgroundColor: severityIsValid ? severityColor : colors.grey }]} />
           <View style={{ flex: 1 }}>
-            <Text style={[styles.severityBadgeText, { color: severityIsValid ? severityColor : COLORS.textSecondary }]}>
+            <Text style={[styles.severityBadgeText, { color: severityIsValid ? severityColor : colors.textSecondary }]}>
               {!hasEnoughText
                 ? 'Awaiting description...'
                 : !severityIsValid
@@ -348,7 +350,7 @@ const ReportIncidentScreen = ({ navigation }) => {
           disabled={loading}
         >
           {loading ? (
-            <ActivityIndicator color={COLORS.white} />
+            <ActivityIndicator color={colors.white} />
           ) : (
             <Text style={styles.submitButtonText}>Submit Report Anonymously</Text>
           )}
@@ -366,32 +368,32 @@ const ReportIncidentScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.white },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.surface },
   content: { padding: 20, paddingBottom: 40 },
-  sectionTitle: { fontSize: 20, fontWeight: '700', color: COLORS.text },
-  anonymousNote: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4, marginBottom: 20 },
+  sectionTitle: { fontSize: 20, fontWeight: '700', color: colors.text },
+  anonymousNote: { fontSize: 13, color: colors.textSecondary, marginTop: 4, marginBottom: 20 },
   draftBanner: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: '#E3F2FD', borderRadius: 8, padding: 12, marginBottom: 4,
-    borderLeftWidth: 4, borderLeftColor: COLORS.primary,
+    backgroundColor: colors.infoBg, borderRadius: 8, padding: 12, marginBottom: 4,
+    borderLeftWidth: 4, borderLeftColor: colors.primary,
   },
-  draftText: { flex: 1, fontSize: 13, color: COLORS.text, marginRight: 12 },
-  draftDiscard: { fontSize: 13, fontWeight: '700', color: COLORS.primary },
-  label: { fontSize: 14, fontWeight: '600', color: COLORS.text, marginBottom: 8, marginTop: 16 },
+  draftText: { flex: 1, fontSize: 13, color: colors.text, marginRight: 12 },
+  draftDiscard: { fontSize: 13, fontWeight: '700', color: colors.link },
+  label: { fontSize: 14, fontWeight: '600', color: colors.text, marginBottom: 8, marginTop: 16 },
   typeScroll: { marginBottom: 8 },
   typeChip: {
     borderWidth: 1.5,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 10,
     marginRight: 8,
   },
-  typeChipSelected: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
-  typeChipText: { fontSize: 13, color: COLORS.text, fontWeight: '500' },
-  typeChipTextSelected: { color: COLORS.white },
-  severityHelp: { fontSize: 12, color: COLORS.textSecondary, marginBottom: 10, marginTop: -2 },
+  typeChipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  typeChipText: { fontSize: 13, color: colors.text, fontWeight: '500' },
+  typeChipTextSelected: { color: colors.white },
+  severityHelp: { fontSize: 12, color: colors.textSecondary, marginBottom: 10, marginTop: -2 },
   severityBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -404,46 +406,46 @@ const styles = StyleSheet.create({
     width: 12, height: 12, borderRadius: 6, marginRight: 12,
   },
   severityBadgeText: { fontSize: 15, fontWeight: '700' },
-  severityBadgeHint: { fontSize: 11, color: COLORS.textSecondary, marginTop: 2 },
+  severityBadgeHint: { fontSize: 11, color: colors.textSecondary, marginTop: 2 },
   offTopicBanner: {
-    backgroundColor: '#FFF3CD', borderRadius: 8, padding: 12,
-    borderLeftWidth: 4, borderLeftColor: COLORS.warning, marginTop: 10,
+    backgroundColor: colors.warningBg, borderRadius: 8, padding: 12,
+    borderLeftWidth: 4, borderLeftColor: colors.warning, marginTop: 10,
   },
-  offTopicText: { color: '#856404', fontSize: 12, lineHeight: 17, fontWeight: '500' },
+  offTopicText: { color: colors.onWarningBg, fontSize: 12, lineHeight: 17, fontWeight: '500' },
   textArea: {
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 8,
     padding: 14,
     fontSize: 15,
     minHeight: 100,
-    backgroundColor: COLORS.greyLight,
-    color: COLORS.text,
+    backgroundColor: colors.greyLight,
+    color: colors.text,
   },
   locationBox: {
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 8,
     padding: 14,
-    backgroundColor: COLORS.greyLight,
+    backgroundColor: colors.greyLight,
   },
-  locationText: { fontSize: 13, color: COLORS.text },
+  locationText: { fontSize: 13, color: colors.text },
   locationActions: { flexDirection: 'row', gap: 10, marginTop: 12 },
   locationButton: {
-    flex: 1, borderWidth: 1.5, borderColor: COLORS.primary, borderRadius: 8,
-    paddingVertical: 10, alignItems: 'center', backgroundColor: COLORS.white,
+    flex: 1, borderWidth: 1.5, borderColor: colors.primary, borderRadius: 8,
+    paddingVertical: 10, alignItems: 'center', backgroundColor: colors.surface,
   },
-  locationButtonText: { fontSize: 13, color: COLORS.primary, fontWeight: '600' },
-  privacyNote: { fontSize: 11, color: COLORS.textSecondary, marginTop: 6, lineHeight: 15 },
+  locationButtonText: { fontSize: 13, color: colors.link, fontWeight: '600' },
+  privacyNote: { fontSize: 11, color: colors.textSecondary, marginTop: 6, lineHeight: 15 },
   submitButton: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
     marginTop: 28,
   },
   buttonDisabled: { opacity: 0.7 },
-  submitButtonText: { color: COLORS.white, fontSize: 16, fontWeight: '600' },
+  submitButtonText: { color: colors.white, fontSize: 16, fontWeight: '600' },
 });
 
 export default ReportIncidentScreen;
