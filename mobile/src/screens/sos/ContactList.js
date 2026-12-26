@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { COLORS } from '../../constants/theme';
+import { useThemedStyles } from '../../context/ThemeContext';
 
 /**
  * Who an SOS reaches, and how. The two channels are shown separately because
@@ -9,6 +9,7 @@ import { COLORS } from '../../constants/theme';
  * student has to send from their own messaging app.
  */
 const ContactList = ({ user, variant = 'light' }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const dark = variant === 'dark';
   const contacts = Array.isArray(user?.emergencyContacts) ? user.emergencyContacts : [];
   const row = [styles.row, dark && styles.rowDark];
@@ -27,7 +28,7 @@ const ContactList = ({ user, variant = 'light' }) => {
       ))}
       {contacts.length === 0 && (
         <View style={row}>
-          <Text style={[text, !dark && { color: COLORS.danger }]}>
+          <Text style={[text, !dark && { color: colors.dangerText }]}>
             {dark ? 'No emergency contacts configured' : 'No emergency contacts — add them in Settings'}
           </Text>
         </View>
@@ -36,20 +37,20 @@ const ContactList = ({ user, variant = 'light' }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   label: {
-    fontSize: 11, fontWeight: '700', color: COLORS.textSecondary,
+    fontSize: 11, fontWeight: '700', color: colors.textSecondary,
     textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6,
   },
   labelDark: { color: 'rgba(255,255,255,0.8)' },
   labelSpaced: { marginTop: 6 },
   row: {
-    borderWidth: 1, borderColor: COLORS.border, borderRadius: 8,
-    padding: 12, width: '100%', marginBottom: 8, backgroundColor: COLORS.greyLight,
+    borderWidth: 1, borderColor: colors.border, borderRadius: 8,
+    padding: 12, width: '100%', marginBottom: 8, backgroundColor: colors.greyLight,
   },
   rowDark: { borderWidth: 0, backgroundColor: 'rgba(255,255,255,0.1)' },
-  text: { fontSize: 13, color: COLORS.text, textAlign: 'center' },
-  textDark: { color: COLORS.white },
+  text: { fontSize: 13, color: colors.text, textAlign: 'center' },
+  textDark: { color: colors.white },
 });
 
 export default ContactList;
