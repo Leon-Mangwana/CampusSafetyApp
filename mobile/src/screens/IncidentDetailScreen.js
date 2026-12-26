@@ -2,7 +2,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, ScrollView, SafeAreaView, ActivityIndicator, Alert,
 } from 'react-native';
-import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import ScreenHeader from '../components/ScreenHeader';
 import ErrorState from '../components/ErrorState';
 import LeafletMap from '../components/LeafletMap';
@@ -22,6 +22,7 @@ const formatWhen = (iso) => {
 
 /** Staff only: everything about one incident, with its history and actions. */
 const IncidentDetailScreen = ({ route, navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const incidentId = route?.params?.incidentId;
   const [incident, setIncident] = useState(route?.params?.initialIncident || null);
   const [error, setError] = useState('');
@@ -84,7 +85,7 @@ const IncidentDetailScreen = ({ route, navigation }) => {
     );
   };
 
-  const header = <ScreenHeader title="Incident" color={COLORS.primaryDark} onBack={() => navigation.goBack()} />;
+  const header = <ScreenHeader title="Incident" color={colors.primaryDark} onBack={() => navigation.goBack()} />;
 
   if (gone) {
     return (
@@ -105,7 +106,7 @@ const IncidentDetailScreen = ({ route, navigation }) => {
         <View style={styles.centre}>
           {error
             ? <ErrorState title="Could not load this incident" message={error} onRetry={load} />
-            : <ActivityIndicator size="large" color={COLORS.primary} />}
+            : <ActivityIndicator size="large" color={colors.link} />}
         </View>
       </SafeAreaView>
     );
@@ -186,7 +187,7 @@ const IncidentDetailScreen = ({ route, navigation }) => {
         <View style={styles.actions}>
           {incident.status === 'pending' && (
             <TouchableOpacity
-              style={[styles.actionButton, { backgroundColor: COLORS.primary }, busy && styles.disabled]}
+              style={[styles.actionButton, { backgroundColor: colors.primary }, busy && styles.disabled]}
               onPress={() => setStatus('active')}
               disabled={busy}
               accessibilityRole="button"
@@ -196,7 +197,7 @@ const IncidentDetailScreen = ({ route, navigation }) => {
           )}
           {incident.status !== 'resolved' && (
             <TouchableOpacity
-              style={[styles.actionButton, { backgroundColor: COLORS.success }, busy && styles.disabled]}
+              style={[styles.actionButton, { backgroundColor: colors.success }, busy && styles.disabled]}
               onPress={() => setStatus('resolved')}
               disabled={busy}
               accessibilityRole="button"
@@ -206,7 +207,7 @@ const IncidentDetailScreen = ({ route, navigation }) => {
           )}
           {incident.status === 'resolved' && (
             <TouchableOpacity
-              style={[styles.actionButton, { backgroundColor: COLORS.warning }, busy && styles.disabled]}
+              style={[styles.actionButton, { backgroundColor: colors.warning }, busy && styles.disabled]}
               onPress={() => setStatus('active')}
               disabled={busy}
               accessibilityRole="button"
@@ -215,7 +216,7 @@ const IncidentDetailScreen = ({ route, navigation }) => {
             </TouchableOpacity>
           )}
           <TouchableOpacity
-            style={[styles.actionButton, { backgroundColor: COLORS.danger }, busy && styles.disabled]}
+            style={[styles.actionButton, { backgroundColor: colors.danger }, busy && styles.disabled]}
             onPress={handleDelete}
             disabled={busy}
             accessibilityRole="button"
@@ -228,37 +229,37 @@ const IncidentDetailScreen = ({ route, navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  goneTitle: { fontSize: 17, fontWeight: '700', color: COLORS.text },
-  goneText: { fontSize: 14, color: COLORS.textSecondary, marginTop: 6 },
+  goneTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
+  goneText: { fontSize: 14, color: colors.textSecondary, marginTop: 6 },
   content: { padding: 12, paddingBottom: 40 },
   card: {
-    backgroundColor: COLORS.white, borderRadius: 12, padding: 14,
-    borderWidth: 1, borderColor: COLORS.border,
+    backgroundColor: colors.surface, borderRadius: 12, padding: 14,
+    borderWidth: 1, borderColor: colors.border,
   },
   sectionTitle: {
-    fontSize: 13, fontWeight: '700', color: COLORS.textSecondary, textTransform: 'uppercase',
+    fontSize: 13, fontWeight: '700', color: colors.textSecondary, textTransform: 'uppercase',
     letterSpacing: 0.8, marginTop: 18, marginBottom: 8, marginLeft: 4,
   },
-  type: { fontSize: 20, fontWeight: '700', color: COLORS.text },
+  type: { fontSize: 20, fontWeight: '700', color: colors.text },
   badgeRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
-  when: { fontSize: 13, color: COLORS.textSecondary, marginTop: 10 },
-  note: { fontSize: 12, color: COLORS.warning, fontWeight: '600', marginTop: 8 },
-  description: { fontSize: 15, color: COLORS.text, lineHeight: 22 },
+  when: { fontSize: 13, color: colors.textSecondary, marginTop: 10 },
+  note: { fontSize: 12, color: colors.warningText, fontWeight: '600', marginTop: 8 },
+  description: { fontSize: 15, color: colors.text, lineHeight: 22 },
   mapBox: { height: 220, borderRadius: 8, overflow: 'hidden', marginBottom: 10 },
-  coords: { fontSize: 12, color: COLORS.textSecondary, marginTop: 4 },
+  coords: { fontSize: 12, color: colors.textSecondary, marginTop: 4 },
   outlineButton: {
-    borderWidth: 1.5, borderColor: COLORS.primary, borderRadius: 8,
+    borderWidth: 1.5, borderColor: colors.primary, borderRadius: 8,
     paddingVertical: 10, alignItems: 'center', marginTop: 12,
   },
-  outlineButtonText: { color: COLORS.primary, fontSize: 14, fontWeight: '600' },
-  historyLine: { fontSize: 13, color: COLORS.text, lineHeight: 20, marginBottom: 4 },
-  historyEmpty: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4 },
+  outlineButtonText: { color: colors.link, fontSize: 14, fontWeight: '600' },
+  historyLine: { fontSize: 13, color: colors.text, lineHeight: 20, marginBottom: 4 },
+  historyEmpty: { fontSize: 13, color: colors.textSecondary, marginTop: 4 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 20 },
   actionButton: { flexGrow: 1, borderRadius: 8, paddingVertical: 14, paddingHorizontal: 16, alignItems: 'center' },
-  actionText: { color: COLORS.white, fontWeight: '700', fontSize: 14 },
+  actionText: { color: colors.white, fontWeight: '700', fontSize: 14 },
   disabled: { opacity: 0.5 },
 });
 
