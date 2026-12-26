@@ -2,7 +2,7 @@ import React, { useState, useCallback, useEffect } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity, StyleSheet, RefreshControl, SafeAreaView, Alert,
 } from 'react-native';
-import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import { getNotifications, markNotificationRead, markAllNotificationsRead } from '../services/api';
 import { usePolling } from '../hooks/usePolling';
 import ErrorState from '../components/ErrorState';
@@ -12,12 +12,12 @@ import { routeForNotification } from '../utils/notificationRoute';
 
 const REFRESH_INTERVAL_MS = 30000;
 
-const getNotificationIcon = (type) => {
+const getNotificationIcon = (type, colors) => {
   switch (type) {
-    case 'sos': return { emoji: '\u{1F6A8}', color: COLORS.danger, label: 'SOS' };
-    case 'incident': return { emoji: '\u{26A0}', color: COLORS.warning, label: 'Incident' };
-    case 'announcement': return { emoji: '\u{1F4E2}', color: COLORS.secondary, label: 'Announcement' };
-    default: return { emoji: '\u{1F514}', color: COLORS.primary, label: 'System' };
+    case 'sos': return { emoji: '\u{1F6A8}', color: colors.dangerText, label: 'SOS' };
+    case 'incident': return { emoji: '\u{26A0}', color: colors.warningText, label: 'Incident' };
+    case 'announcement': return { emoji: '\u{1F4E2}', color: colors.secondary, label: 'Announcement' };
+    default: return { emoji: '\u{1F514}', color: colors.link, label: 'System' };
   }
 };
 
@@ -36,6 +36,7 @@ const timeAgo = (timestamp) => {
 const LIST_CAP = 100;
 
 const NotificationsScreen = ({ navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const { user } = useAuth();
   const { setUnread, refreshUnread } = useNotifications();
   const [notifications, setNotifications] = useState([]);
@@ -100,7 +101,7 @@ const NotificationsScreen = ({ navigation }) => {
   };
 
   const renderNotification = ({ item }) => {
-    const icon = getNotificationIcon(item.type);
+    const icon = getNotificationIcon(item.type, colors);
     const opens = !!routeForNotification({ type: item.type, referenceId: item.incidentId }, user?.role);
     return (
       <TouchableOpacity
@@ -157,22 +158,22 @@ const NotificationsScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   header: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     padding: 16,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  headerTitle: { color: COLORS.white, fontSize: 18, fontWeight: '700' },
+  headerTitle: { color: colors.white, fontSize: 18, fontWeight: '700' },
   markAllText: { color: 'rgba(255,255,255,0.8)', fontSize: 13 },
   listContent: { padding: 12 },
   notifCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.white,
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 14,
     marginBottom: 8,
@@ -182,22 +183,22 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 2,
   },
-  unreadCard: { backgroundColor: '#E3F2FD' },
+  unreadCard: { backgroundColor: colors.infoBg },
   iconCircle: {
     width: 42, height: 42, borderRadius: 21,
     alignItems: 'center', justifyContent: 'center', marginRight: 12,
   },
   iconEmoji: { fontSize: 20 },
   notifContent: { flex: 1 },
-  notifTitle: { fontSize: 14, fontWeight: '700', color: COLORS.text, marginBottom: 2 },
-  notifMessage: { fontSize: 14, color: COLORS.text, lineHeight: 20 },
+  notifTitle: { fontSize: 14, fontWeight: '700', color: colors.text, marginBottom: 2 },
+  notifMessage: { fontSize: 14, color: colors.text, lineHeight: 20 },
   unreadText: { fontWeight: '600' },
-  notifTime: { fontSize: 12, color: COLORS.textSecondary, marginTop: 4 },
-  unreadDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: COLORS.primary, marginLeft: 8 },
-  chevron: { fontSize: 24, color: COLORS.grey, marginLeft: 8 },
+  notifTime: { fontSize: 12, color: colors.textSecondary, marginTop: 4 },
+  unreadDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary, marginLeft: 8 },
+  chevron: { fontSize: 24, color: colors.grey, marginLeft: 8 },
   emptyContainer: { alignItems: 'center', paddingTop: 60 },
   emptyIcon: { fontSize: 48, marginBottom: 12 },
-  emptyText: { fontSize: 16, color: COLORS.textSecondary },
+  emptyText: { fontSize: 16, color: colors.textSecondary },
 });
 
 export default NotificationsScreen;

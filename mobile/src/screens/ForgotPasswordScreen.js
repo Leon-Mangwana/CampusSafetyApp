@@ -5,9 +5,10 @@ import {
 } from 'react-native';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '../services/firebase';
-import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 
 const ForgotPasswordScreen = ({ navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -96,7 +97,7 @@ const ForgotPasswordScreen = ({ navigation }) => {
           <TextInput
             style={styles.input}
             placeholder="e.g. student@university.ac.zw"
-            placeholderTextColor={COLORS.grey}
+            placeholderTextColor={colors.grey}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -110,7 +111,7 @@ const ForgotPasswordScreen = ({ navigation }) => {
             disabled={loading}
           >
             {loading ? (
-              <ActivityIndicator color={COLORS.white} />
+              <ActivityIndicator color={colors.white} />
             ) : (
               <Text style={styles.resetButtonText}>Send Reset Link</Text>
             )}
@@ -121,56 +122,56 @@ const ForgotPasswordScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.white },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.surface },
   scrollContent: { flexGrow: 1, padding: 24, paddingTop: 48 },
-  backArrow: { fontSize: 16, color: COLORS.primary, fontWeight: '600', marginBottom: 24 },
+  backArrow: { fontSize: 16, color: colors.link, fontWeight: '600', marginBottom: 24 },
   header: { marginBottom: 32 },
-  title: { fontSize: 26, fontWeight: '700', color: COLORS.text, marginBottom: 8 },
-  subtitle: { fontSize: 15, color: COLORS.textSecondary, lineHeight: 22 },
+  title: { fontSize: 26, fontWeight: '700', color: colors.text, marginBottom: 8 },
+  subtitle: { fontSize: 15, color: colors.textSecondary, lineHeight: 22 },
   form: { width: '100%' },
-  label: { fontSize: 14, fontWeight: '500', color: COLORS.text, marginBottom: 6 },
+  label: { fontSize: 14, fontWeight: '500', color: colors.text, marginBottom: 6 },
   input: {
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 8,
     padding: 14,
     fontSize: 15,
-    color: COLORS.text,
-    backgroundColor: COLORS.greyLight,
+    color: colors.text,
+    backgroundColor: colors.greyLight,
   },
   resetButton: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
     marginTop: 24,
   },
   buttonDisabled: { opacity: 0.7 },
-  resetButtonText: { color: COLORS.white, fontSize: 16, fontWeight: '600' },
+  resetButtonText: { color: colors.white, fontSize: 16, fontWeight: '600' },
   // Success state
   successContent: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
   checkCircle: {
     width: 80, height: 80, borderRadius: 40,
-    backgroundColor: COLORS.success,
+    backgroundColor: colors.success,
     alignItems: 'center', justifyContent: 'center',
     marginBottom: 24,
   },
-  checkText: { color: COLORS.white, fontSize: 36, fontWeight: '700' },
-  successTitle: { fontSize: 24, fontWeight: '700', color: COLORS.text, marginBottom: 12 },
-  successMessage: { fontSize: 15, color: COLORS.textSecondary, textAlign: 'center' },
-  successEmail: { fontSize: 15, fontWeight: '600', color: COLORS.primary, marginTop: 4, marginBottom: 16 },
-  successHint: { fontSize: 13, color: COLORS.grey, textAlign: 'center', lineHeight: 20, marginBottom: 32 },
+  checkText: { color: colors.white, fontSize: 36, fontWeight: '700' },
+  successTitle: { fontSize: 24, fontWeight: '700', color: colors.text, marginBottom: 12 },
+  successMessage: { fontSize: 15, color: colors.textSecondary, textAlign: 'center' },
+  successEmail: { fontSize: 15, fontWeight: '600', color: colors.link, marginTop: 4, marginBottom: 16 },
+  successHint: { fontSize: 13, color: colors.grey, textAlign: 'center', lineHeight: 20, marginBottom: 32 },
   backToLoginButton: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
     width: '100%',
   },
-  backToLoginText: { color: COLORS.white, fontSize: 16, fontWeight: '600' },
+  backToLoginText: { color: colors.white, fontSize: 16, fontWeight: '600' },
   resendButton: { marginTop: 16 },
-  resendText: { color: COLORS.primary, fontSize: 14 },
+  resendText: { color: colors.link, fontSize: 14 },
 });
 
 export default ForgotPasswordScreen;

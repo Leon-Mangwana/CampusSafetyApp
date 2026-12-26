@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Text, StyleSheet } from 'react-native';
 import * as Location from 'expo-location';
-import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 
 // Reverse-geocoded place names, keyed by coarse coords (~11 m). Misses are
 // cached with a TTL so a moment offline doesn't hide names until restart.
@@ -36,6 +36,7 @@ const describePlace = ([place]) => {
 
 /** Human-readable place for a coordinate; renders nothing if unavailable. */
 const PlaceLabel = ({ latitude, longitude, prefix = '📍 ', style, fallback = null }) => {
+  const { styles } = useThemedStyles(createStyles);
   const valid = Number.isFinite(latitude) && Number.isFinite(longitude);
   const [place, setPlace] = useState(() => (valid ? lookup(keyFor(latitude, longitude)) ?? null : null));
 
@@ -65,8 +66,8 @@ const PlaceLabel = ({ latitude, longitude, prefix = '📍 ', style, fallback = n
   return <Text style={[styles.label, style]} numberOfLines={1}>{prefix}{place}</Text>;
 };
 
-const styles = StyleSheet.create({
-  label: { fontSize: 12, color: COLORS.textSecondary, marginTop: 2 },
+const createStyles = (colors) => StyleSheet.create({
+  label: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
 });
 
 export default PlaceLabel;

@@ -2,15 +2,16 @@ import React from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, ScrollView, SafeAreaView,
 } from 'react-native';
-import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import ScreenHeader from '../components/ScreenHeader';
 import { EMERGENCY_DIRECTORY } from '../constants/emergencyNumbers';
 import { confirmAndDial } from '../utils/dial';
 
 const EmergencyContactsScreen = ({ navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   return (
     <SafeAreaView style={styles.container}>
-      <ScreenHeader title="Emergency Numbers" color={COLORS.danger} onBack={() => navigation.goBack()} />
+      <ScreenHeader title="Emergency Numbers" color={colors.danger} onBack={() => navigation.goBack()} />
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.urgentBanner}>
@@ -60,17 +61,17 @@ const EmergencyContactsScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, paddingBottom: 40 },
   urgentBanner: {
-    backgroundColor: COLORS.dangerDark,
+    backgroundColor: colors.dangerDark,
     borderRadius: 10,
     padding: 14,
     marginBottom: 8,
   },
   urgentText: {
-    color: COLORS.white,
+    color: colors.white,
     fontSize: 14,
     fontWeight: '600',
     textAlign: 'center',
@@ -78,12 +79,12 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     marginTop: 20,
     marginBottom: 8,
   },
   card: {
-    backgroundColor: COLORS.white,
+    backgroundColor: colors.surface,
     borderRadius: 12,
     overflow: 'hidden',
     elevation: 2,
@@ -100,24 +101,24 @@ const styles = StyleSheet.create({
   },
   contactRowBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   contactInfo: { flex: 1, marginRight: 12 },
-  contactName: { fontSize: 15, fontWeight: '600', color: COLORS.text },
-  contactNumber: { fontSize: 14, color: COLORS.textSecondary, marginTop: 2 },
-  contactNumberMissing: { color: COLORS.warning, fontStyle: 'italic' },
+  contactName: { fontSize: 15, fontWeight: '600', color: colors.text },
+  contactNumber: { fontSize: 14, color: colors.textSecondary, marginTop: 2 },
+  contactNumberMissing: { color: colors.warningText, fontStyle: 'italic' },
   callButton: {
-    backgroundColor: COLORS.success,
+    backgroundColor: colors.success,
     borderRadius: 8,
     paddingHorizontal: 20,
     paddingVertical: 10,
   },
-  callButtonDisabled: { backgroundColor: COLORS.grey },
-  callButtonText: { color: COLORS.white, fontSize: 14, fontWeight: '700' },
+  callButtonDisabled: { backgroundColor: colors.grey },
+  callButtonText: { color: colors.white, fontSize: 14, fontWeight: '700' },
   footnote: {
     marginTop: 24,
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     textAlign: 'center',
   },
 });

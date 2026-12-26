@@ -3,7 +3,7 @@ import {
   View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, SafeAreaView,
   KeyboardAvoidingView, Platform, Alert, ActivityIndicator,
 } from 'react-native';
-import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import ScreenHeader from '../components/ScreenHeader';
 import { useAuth } from '../context/AuthContext';
 import { updateProfile } from '../services/api';
@@ -12,6 +12,7 @@ import {
 } from '../utils/profileForm';
 
 const EditProfileScreen = ({ navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const { user, updateUser } = useAuth();
   const minContacts = minContactsForRole(user?.role);
 
@@ -99,7 +100,7 @@ const EditProfileScreen = ({ navigation }) => {
           <TextInput
             style={[styles.input, errorStyle(errors.fullName)]}
             placeholder="e.g. Tariro Moyo"
-            placeholderTextColor={COLORS.grey}
+            placeholderTextColor={colors.grey}
             value={fullName}
             onChangeText={setFullName}
             autoCapitalize="words"
@@ -111,7 +112,7 @@ const EditProfileScreen = ({ navigation }) => {
           <TextInput
             style={[styles.input, errorStyle(errors.phone)]}
             placeholder="+263 77 123 4567"
-            placeholderTextColor={COLORS.grey}
+            placeholderTextColor={colors.grey}
             value={phone}
             onChangeText={setPhone}
             keyboardType="phone-pad"
@@ -144,7 +145,7 @@ const EditProfileScreen = ({ navigation }) => {
               <TextInput
                 style={[styles.input, errorStyle(errors.contacts[index]?.name)]}
                 placeholder="Name (e.g. Mum, Roommate)"
-                placeholderTextColor={COLORS.grey}
+                placeholderTextColor={colors.grey}
                 value={c.name}
                 onChangeText={(v) => updateContact(index, 'name', v)}
                 accessibilityLabel={`Contact ${index + 1} name`}
@@ -153,7 +154,7 @@ const EditProfileScreen = ({ navigation }) => {
               <TextInput
                 style={[styles.input, { marginTop: 8 }, errorStyle(errors.contacts[index]?.phone)]}
                 placeholder="+263 77 123 4567"
-                placeholderTextColor={COLORS.grey}
+                placeholderTextColor={colors.grey}
                 value={c.phone}
                 onChangeText={(v) => updateContact(index, 'phone', v)}
                 keyboardType="phone-pad"
@@ -188,7 +189,7 @@ const EditProfileScreen = ({ navigation }) => {
             accessibilityState={{ disabled: saving || !dirty }}
           >
             {saving
-              ? <ActivityIndicator color={COLORS.white} />
+              ? <ActivityIndicator color={colors.white} />
               : <Text style={styles.saveButtonText}>{dirty ? 'Save Changes' : 'No Changes to Save'}</Text>}
           </TouchableOpacity>
         </ScrollView>
@@ -197,40 +198,40 @@ const EditProfileScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, paddingBottom: 40 },
-  label: { fontSize: 14, fontWeight: '600', color: COLORS.text, marginTop: 16, marginBottom: 8 },
+  label: { fontSize: 14, fontWeight: '600', color: colors.text, marginTop: 16, marginBottom: 8 },
   input: {
-    borderWidth: 1, borderColor: COLORS.border, borderRadius: 8,
-    padding: 12, fontSize: 15, backgroundColor: COLORS.white, color: COLORS.text,
+    borderWidth: 1, borderColor: colors.border, borderRadius: 8,
+    padding: 12, fontSize: 15, backgroundColor: colors.surface, color: colors.text,
   },
-  inputError: { borderColor: COLORS.danger, borderWidth: 1.5 },
-  errorText: { color: COLORS.danger, fontSize: 12, marginTop: 4 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: COLORS.text, marginTop: 28 },
-  sectionHint: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4, marginBottom: 4, lineHeight: 18 },
+  inputError: { borderColor: colors.danger, borderWidth: 1.5 },
+  errorText: { color: colors.dangerText, fontSize: 12, marginTop: 4 },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 28 },
+  sectionHint: { fontSize: 13, color: colors.textSecondary, marginTop: 4, marginBottom: 4, lineHeight: 18 },
   contactCard: {
-    borderWidth: 1, borderColor: COLORS.border, borderRadius: 10,
-    padding: 12, marginTop: 10, backgroundColor: COLORS.white,
+    borderWidth: 1, borderColor: colors.border, borderRadius: 10,
+    padding: 12, marginTop: 10, backgroundColor: colors.surface,
   },
   contactHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  contactTitle: { fontSize: 13, fontWeight: '700', color: COLORS.primary },
-  removeText: { fontSize: 13, color: COLORS.danger, fontWeight: '600' },
+  contactTitle: { fontSize: 13, fontWeight: '700', color: colors.link },
+  removeText: { fontSize: 13, color: colors.dangerText, fontWeight: '600' },
   addButton: {
-    borderWidth: 1, borderColor: COLORS.primary, borderStyle: 'dashed',
+    borderWidth: 1, borderColor: colors.primary, borderStyle: 'dashed',
     borderRadius: 8, padding: 12, alignItems: 'center', marginTop: 12,
   },
-  addButtonText: { color: COLORS.primary, fontSize: 14, fontWeight: '600' },
+  addButtonText: { color: colors.link, fontSize: 14, fontWeight: '600' },
   formError: {
-    backgroundColor: '#FFEBEE', borderRadius: 8, padding: 12, marginTop: 20,
-    borderLeftWidth: 4, borderLeftColor: COLORS.danger,
+    backgroundColor: colors.dangerBg, borderRadius: 8, padding: 12, marginTop: 20,
+    borderLeftWidth: 4, borderLeftColor: colors.danger,
   },
-  formErrorText: { color: COLORS.dangerDark, fontSize: 13, fontWeight: '500' },
+  formErrorText: { color: colors.onDangerBg, fontSize: 13, fontWeight: '500' },
   saveButton: {
-    backgroundColor: COLORS.primary, borderRadius: 8, padding: 16, alignItems: 'center', marginTop: 24,
+    backgroundColor: colors.primary, borderRadius: 8, padding: 16, alignItems: 'center', marginTop: 24,
   },
   buttonDisabled: { opacity: 0.6 },
-  saveButtonText: { color: COLORS.white, fontSize: 16, fontWeight: '600' },
+  saveButtonText: { color: colors.white, fontSize: 16, fontWeight: '600' },
 });
 
 export default EditProfileScreen;

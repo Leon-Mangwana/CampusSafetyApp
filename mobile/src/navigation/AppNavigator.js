@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationsContext';
 import { useOnboarding } from '../context/OnboardingContext';
-import { COLORS } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 import OfflineBanner from '../components/OfflineBanner';
 import AppLogo from '../components/AppLogo';
 import { APP_NAME } from '../constants/branding';
@@ -61,6 +61,7 @@ const tabOptions = (label) => ({
 });
 
 function MainTabs() {
+  const { colors } = useTheme();
   const { user } = useAuth();
   const isAdmin = user?.role === 'security' || user?.role === 'admin';
   const insets = useSafeAreaInsets();
@@ -77,12 +78,12 @@ function MainTabs() {
       initialRouteName={isAdmin ? 'Dashboard' : 'Home'}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: COLORS.primary,
-        tabBarInactiveTintColor: COLORS.grey,
+        tabBarActiveTintColor: colors.link,
+        tabBarInactiveTintColor: colors.grey,
         tabBarStyle: {
-          backgroundColor: COLORS.white,
+          backgroundColor: colors.surface,
           borderTopWidth: 1,
-          borderTopColor: COLORS.border,
+          borderTopColor: colors.border,
           paddingBottom: tabBarBottomPadding,
           paddingTop: 4,
           height: 56 + tabBarBottomPadding,
@@ -109,7 +110,7 @@ function MainTabs() {
         options={{
           ...tabOptions('Alerts'),
           tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
-          tabBarBadgeStyle: { backgroundColor: COLORS.danger, color: COLORS.white, fontSize: 11 },
+          tabBarBadgeStyle: { backgroundColor: colors.danger, color: colors.white, fontSize: 11 },
           tabBarAccessibilityLabel: unread > 0 ? `Alerts tab, ${unread} unread` : 'Alerts tab',
         }}
       />
@@ -174,6 +175,7 @@ function AppStack() {
 }
 
 export default function AppNavigator() {
+  const { colors } = useTheme();
   const { user, loading } = useAuth();
   const { status: onboardingStatus } = useOnboarding();
 
@@ -183,12 +185,12 @@ export default function AppNavigator() {
     return (
       // Same blue as the splash screen, so the hand-over from it is seamless.
       <View
-        style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.primary }}
+        style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.primary }}
         accessibilityRole="progressbar"
         accessibilityLabel={`Loading ${APP_NAME}`}
       >
         <AppLogo variant="onBrand" size={88} />
-        <ActivityIndicator size="small" color={COLORS.white} style={{ marginTop: 28 }} />
+        <ActivityIndicator size="small" color={colors.white} style={{ marginTop: 28 }} />
       </View>
     );
   }

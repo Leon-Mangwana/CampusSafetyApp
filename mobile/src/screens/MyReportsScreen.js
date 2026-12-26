@@ -3,6 +3,7 @@ import {
   View, Text, FlatList, StyleSheet, SafeAreaView, ActivityIndicator, RefreshControl, TouchableOpacity,
 } from 'react-native';
 import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import ScreenHeader from '../components/ScreenHeader';
 import Badge from '../components/Badge';
 import { useAuth } from '../context/AuthContext';
@@ -30,6 +31,7 @@ const formatWhen = (iso) => {
 };
 
 const MyReportsScreen = ({ navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const { user } = useAuth();
   const uid = user?.uid;
   const [reports, setReports] = useState([]);
@@ -86,7 +88,7 @@ const MyReportsScreen = ({ navigation }) => {
       <ScreenHeader title="My Reports" onBack={() => navigation.goBack()} />
       {loading ? (
         <View style={styles.centre}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
+          <ActivityIndicator size="large" color={colors.link} />
         </View>
       ) : (
         <FlatList
@@ -94,7 +96,7 @@ const MyReportsScreen = ({ navigation }) => {
           keyExtractor={(item) => item.incidentId}
           renderItem={renderItem}
           contentContainerStyle={styles.content}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.primary]} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
           ListHeaderComponent={error ? (
             <View style={styles.errorBanner} accessibilityLiveRegion="polite">
               <Text style={styles.errorText}>{error} Pull down to try again.</Text>
@@ -127,31 +129,31 @@ const MyReportsScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { padding: 16, paddingBottom: 40, flexGrow: 1 },
   card: {
-    backgroundColor: COLORS.white, borderRadius: 12, padding: 14, marginBottom: 10,
-    borderWidth: 1, borderColor: COLORS.border,
+    backgroundColor: colors.surface, borderRadius: 12, padding: 14, marginBottom: 10,
+    borderWidth: 1, borderColor: colors.border,
   },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  type: { fontSize: 15, fontWeight: '700', color: COLORS.text, flex: 1, marginRight: 8 },
-  when: { fontSize: 12, color: COLORS.textSecondary, marginTop: 6 },
-  hint: { fontSize: 13, color: COLORS.text, marginTop: 6, lineHeight: 18 },
+  type: { fontSize: 15, fontWeight: '700', color: colors.text, flex: 1, marginRight: 8 },
+  when: { fontSize: 12, color: colors.textSecondary, marginTop: 6 },
+  hint: { fontSize: 13, color: colors.text, marginTop: 6, lineHeight: 18 },
   errorBanner: {
-    backgroundColor: '#FFF3CD', borderRadius: 8, padding: 12, marginBottom: 12,
-    borderLeftWidth: 4, borderLeftColor: COLORS.warning,
+    backgroundColor: colors.warningBg, borderRadius: 8, padding: 12, marginBottom: 12,
+    borderLeftWidth: 4, borderLeftColor: colors.warning,
   },
-  errorText: { color: '#856404', fontSize: 13 },
+  errorText: { color: colors.onWarningBg, fontSize: 13 },
   empty: { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 16 },
-  emptyTitle: { fontSize: 17, fontWeight: '700', color: COLORS.text },
-  emptyText: { fontSize: 14, color: COLORS.textSecondary, textAlign: 'center', marginTop: 8, lineHeight: 20 },
+  emptyTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
+  emptyText: { fontSize: 14, color: colors.textSecondary, textAlign: 'center', marginTop: 8, lineHeight: 20 },
   button: {
-    backgroundColor: COLORS.primary, borderRadius: 8, paddingVertical: 14, paddingHorizontal: 24, marginTop: 20,
+    backgroundColor: colors.primary, borderRadius: 8, paddingVertical: 14, paddingHorizontal: 24, marginTop: 20,
   },
-  buttonText: { color: COLORS.white, fontSize: 15, fontWeight: '600' },
-  footnote: { fontSize: 12, color: COLORS.textSecondary, textAlign: 'center', marginTop: 12, lineHeight: 17 },
+  buttonText: { color: colors.white, fontSize: 15, fontWeight: '600' },
+  footnote: { fontSize: 12, color: colors.textSecondary, textAlign: 'center', marginTop: 12, lineHeight: 17 },
 });
 
 export default MyReportsScreen;

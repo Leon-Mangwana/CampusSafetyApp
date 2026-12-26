@@ -2,7 +2,8 @@ import React, { useState, useCallback } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, ActivityIndicator, SafeAreaView, TouchableOpacity, RefreshControl,
 } from 'react-native';
-import { COLORS } from '../constants/theme';
+import { COLORS, readableOnSurface } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import { getIncidentStats } from '../services/api';
 import { usePolling } from '../hooks/usePolling';
 import ErrorState from '../components/ErrorState';
@@ -14,14 +15,18 @@ const REFRESH_INTERVAL_MS = 120000;
 
 const formatType = (type) => type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
-const StatCard = ({ value, label, color }) => (
-  <View style={[styles.statCard, { borderTopColor: color || COLORS.primary }]} accessibilityLabel={`${label}: ${value}`}>
-    <Text style={[styles.statValue, { color: color || COLORS.primary }]}>{value}</Text>
+const StatCard = ({ value, label, color }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
+  return (
+  <View style={[styles.statCard, { borderTopColor: color || colors.primary }]} accessibilityLabel={`${label}: ${value}`}>
+    <Text style={[styles.statValue, { color: readableOnSurface(colors, color || COLORS.primary) }]}>{value}</Text>
     <Text style={styles.statLabel}>{label}</Text>
   </View>
-);
+  );
+};
 
 const SafetyStatsScreen = ({ navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -56,7 +61,7 @@ const SafetyStatsScreen = ({ navigation }) => {
       <SafeAreaView style={styles.container}>
         <Header />
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
+          <ActivityIndicator size="large" color={colors.link} />
         </View>
       </SafeAreaView>
     );
@@ -90,12 +95,12 @@ const SafetyStatsScreen = ({ navigation }) => {
         <Text style={styles.windowNote}>Last {stats.windowDays || 90} days</Text>
 
         <View style={styles.statsRow}>
-          <StatCard value={total} label="Total Incidents" color={COLORS.primary} />
-          <StatCard value={stats.resolutionRate} label="Resolution Rate" color={COLORS.success} />
+          <StatCard value={total} label="Total Incidents" color={colors.link} />
+          <StatCard value={stats.resolutionRate} label="Resolution Rate" color={colors.success} />
         </View>
         <View style={styles.statsRow}>
-          <StatCard value={stats.pending} label="Pending" color={COLORS.warning} />
-          <StatCard value={stats.sosAlertsHandled} label="SOS Handled" color={COLORS.danger} />
+          <StatCard value={stats.pending} label="Pending" color={colors.warning} />
+          <StatCard value={stats.sosAlertsHandled} label="SOS Handled" color={colors.danger} />
         </View>
 
         <Text style={styles.sectionTitle}>Incidents by Type</Text>
@@ -167,48 +172,48 @@ const SafetyStatsScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   content: { padding: 16, paddingBottom: 32 },
-  windowNote: { fontSize: 12, color: COLORS.textSecondary, marginBottom: 8, textAlign: 'right' },
+  windowNote: { fontSize: 12, color: colors.textSecondary, marginBottom: 8, textAlign: 'right' },
   statsRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
   statCard: {
-    flex: 1, backgroundColor: COLORS.white, borderRadius: 12, padding: 16, marginHorizontal: 4,
+    flex: 1, backgroundColor: colors.surface, borderRadius: 12, padding: 16, marginHorizontal: 4,
     alignItems: 'center', borderTopWidth: 3, elevation: 2,
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2,
   },
   statValue: { fontSize: 28, fontWeight: '700' },
-  statLabel: { fontSize: 12, color: COLORS.textSecondary, marginTop: 4, textAlign: 'center' },
-  sectionTitle: { fontSize: 18, fontWeight: '700', color: COLORS.text, marginTop: 20, marginBottom: 12 },
-  sectionHint: { fontSize: 12, color: COLORS.textSecondary, marginTop: -8, marginBottom: 8 },
-  emptyText: { fontSize: 13, color: COLORS.textSecondary, fontStyle: 'italic' },
-  typeList: { backgroundColor: COLORS.white, borderRadius: 12, padding: 16 },
+  statLabel: { fontSize: 12, color: colors.textSecondary, marginTop: 4, textAlign: 'center' },
+  sectionTitle: { fontSize: 18, fontWeight: '700', color: colors.text, marginTop: 20, marginBottom: 12 },
+  sectionHint: { fontSize: 12, color: colors.textSecondary, marginTop: -8, marginBottom: 8 },
+  emptyText: { fontSize: 13, color: colors.textSecondary, fontStyle: 'italic' },
+  typeList: { backgroundColor: colors.surface, borderRadius: 12, padding: 16 },
   typeRow: { marginBottom: 12 },
-  typeBar: { height: 8, backgroundColor: COLORS.greyMedium, borderRadius: 4, marginBottom: 4, overflow: 'hidden' },
-  typeBarFill: { height: '100%', borderRadius: 4, backgroundColor: COLORS.primary },
-  typeLabel: { fontSize: 13, color: COLORS.text },
+  typeBar: { height: 8, backgroundColor: colors.greyMedium, borderRadius: 4, marginBottom: 4, overflow: 'hidden' },
+  typeBarFill: { height: '100%', borderRadius: 4, backgroundColor: colors.primary },
+  typeLabel: { fontSize: 13, color: colors.text },
   severityRow: {
     flexDirection: 'row', justifyContent: 'space-around',
-    backgroundColor: COLORS.white, borderRadius: 12, padding: 20,
+    backgroundColor: colors.surface, borderRadius: 12, padding: 20,
   },
   severityItem: { alignItems: 'center' },
   severityValue: { fontSize: 32, fontWeight: '700' },
-  severityLabel: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4 },
+  severityLabel: { fontSize: 13, color: colors.textSecondary, marginTop: 4 },
   hotspotRow: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.white,
+    flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface,
     borderRadius: 10, padding: 14, marginBottom: 8,
   },
   rankBadge: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: COLORS.primary,
+    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary,
     alignItems: 'center', justifyContent: 'center', marginRight: 12,
   },
-  rankText: { color: COLORS.white, fontWeight: '700', fontSize: 14 },
+  rankText: { color: colors.white, fontWeight: '700', fontSize: 14 },
   hotspotInfo: { flex: 1 },
-  hotspotName: { fontSize: 14, fontWeight: '500', color: COLORS.text, marginTop: 0 },
-  hotspotCount: { fontSize: 12, color: COLORS.textSecondary, marginTop: 2 },
-  hotspotChevron: { fontSize: 22, color: COLORS.grey, marginLeft: 8 },
-  reportFooter: { fontSize: 11, color: COLORS.grey, textAlign: 'center', marginTop: 24 },
+  hotspotName: { fontSize: 14, fontWeight: '500', color: colors.text, marginTop: 0 },
+  hotspotCount: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
+  hotspotChevron: { fontSize: 22, color: colors.grey, marginLeft: 8 },
+  reportFooter: { fontSize: 11, color: colors.grey, textAlign: 'center', marginTop: 24 },
 });
 
 export default SafetyStatsScreen;

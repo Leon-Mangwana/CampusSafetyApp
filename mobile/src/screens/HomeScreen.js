@@ -3,7 +3,7 @@ import {
   View, Text, TouchableOpacity, StyleSheet, ScrollView, SafeAreaView,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { useSOSContext } from '../context/SOSContext';
 import { useOnline } from '../services/connectivity';
@@ -25,6 +25,7 @@ const greetingFor = (date) => {
 };
 
 const HomeScreen = ({ navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const { user } = useAuth();
   const sos = useSOSContext();
   const online = useOnline();
@@ -51,7 +52,7 @@ const HomeScreen = ({ navigation }) => {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Hero header */}
         <LinearGradient
-          colors={[COLORS.primary, COLORS.primaryDark]}
+          colors={[colors.primary, colors.primaryDark]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.hero}
@@ -99,7 +100,7 @@ const HomeScreen = ({ navigation }) => {
         <Text style={styles.sectionTitle}>Quick Actions</Text>
         <View style={styles.row}>
           <TouchableOpacity
-            style={[styles.actionCard, { backgroundColor: COLORS.primary }]}
+            style={[styles.actionCard, { backgroundColor: colors.primary }]}
             onPress={() => navigation.navigate('ReportIncident')}
             activeOpacity={0.85}
           >
@@ -108,7 +109,7 @@ const HomeScreen = ({ navigation }) => {
             <Text style={styles.actionDesc}>Submit anonymously in under a minute</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.actionCard, { backgroundColor: COLORS.primaryDark }]}
+            style={[styles.actionCard, { backgroundColor: colors.primaryDark }]}
             onPress={() => navigation.navigate('Heatmap')}
             activeOpacity={0.85}
           >
@@ -140,8 +141,8 @@ const HomeScreen = ({ navigation }) => {
             onPress={() => navigation.navigate('EmergencyContacts')}
             activeOpacity={0.85}
           >
-            <View style={[styles.resourceBadge, { backgroundColor: '#FFEBEE' }]}>
-              <Text style={[styles.resourceBadgeText, { color: COLORS.danger }]}>Call</Text>
+            <View style={[styles.resourceBadge, { backgroundColor: colors.dangerBg }]}>
+              <Text style={[styles.resourceBadgeText, { color: colors.dangerText }]}>Call</Text>
             </View>
             <Text style={styles.resourceTitle}>Emergency Numbers</Text>
             <Text style={styles.resourceDesc}>Campus security & local services</Text>
@@ -151,8 +152,8 @@ const HomeScreen = ({ navigation }) => {
             onPress={() => navigation.navigate('SafetyStats')}
             activeOpacity={0.85}
           >
-            <View style={[styles.resourceBadge, { backgroundColor: '#E8F5E9' }]}>
-              <Text style={[styles.resourceBadgeText, { color: COLORS.success }]}>Stats</Text>
+            <View style={[styles.resourceBadge, { backgroundColor: colors.successBg }]}>
+              <Text style={[styles.resourceBadgeText, { color: colors.successText }]}>Stats</Text>
             </View>
             <Text style={styles.resourceTitle}>Safety Statistics</Text>
             <Text style={styles.resourceDesc}>Trends, hotspots & response times</Text>
@@ -173,8 +174,8 @@ const HomeScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   scrollContent: { paddingBottom: 32 },
 
   hero: {
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
   },
   heroRow: { flexDirection: 'row', alignItems: 'center' },
   greeting: { color: 'rgba(255,255,255,0.85)', fontSize: 14, fontWeight: '500' },
-  heroName: { color: COLORS.white, fontSize: 26, fontWeight: '700', marginTop: 2 },
+  heroName: { color: colors.white, fontSize: 26, fontWeight: '700', marginTop: 2 },
   heroSubtitle: { color: 'rgba(255,255,255,0.85)', fontSize: 13, marginTop: 4 },
   avatar: {
     width: 52, height: 52, borderRadius: 26,
@@ -194,7 +195,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 2, borderColor: 'rgba(255,255,255,0.4)',
   },
-  avatarText: { color: COLORS.white, fontSize: 22, fontWeight: '700' },
+  avatarText: { color: colors.white, fontSize: 22, fontWeight: '700' },
   statusBanner: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: 'rgba(255,255,255,0.15)',
@@ -206,32 +207,32 @@ const styles = StyleSheet.create({
     backgroundColor: '#7CFC8B', marginRight: 8,
   },
   statusDotOffline: { backgroundColor: '#FFB74D' },
-  statusText: { color: COLORS.white, fontSize: 12, fontWeight: '500' },
+  statusText: { color: colors.white, fontSize: 12, fontWeight: '500' },
 
   sosButton: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: COLORS.danger,
+    backgroundColor: colors.danger,
     marginHorizontal: 16, marginTop: -16,
     borderRadius: 16, padding: 16,
     elevation: 6,
-    shadowColor: COLORS.danger,
+    shadowColor: colors.danger,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3, shadowRadius: 8,
   },
-  sosButtonActive: { backgroundColor: COLORS.dangerDark, borderWidth: 2, borderColor: COLORS.white },
+  sosButtonActive: { backgroundColor: colors.dangerDark, borderWidth: 2, borderColor: colors.white },
   sosIconBadge: {
     width: 48, height: 48, borderRadius: 24,
     backgroundColor: 'rgba(255,255,255,0.25)',
     alignItems: 'center', justifyContent: 'center',
   },
-  sosIconText: { color: COLORS.white, fontSize: 14, fontWeight: '800', letterSpacing: 1 },
-  sosTitle: { color: COLORS.white, fontSize: 16, fontWeight: '700' },
+  sosIconText: { color: colors.white, fontSize: 14, fontWeight: '800', letterSpacing: 1 },
+  sosTitle: { color: colors.white, fontSize: 16, fontWeight: '700' },
   sosSubtitle: { color: 'rgba(255,255,255,0.9)', fontSize: 12, marginTop: 2 },
-  sosArrow: { color: COLORS.white, fontSize: 32, fontWeight: '300', marginLeft: 8 },
+  sosArrow: { color: colors.white, fontSize: 32, fontWeight: '300', marginLeft: 8 },
 
   sectionTitle: {
     fontSize: 13, fontWeight: '700',
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     textTransform: 'uppercase', letterSpacing: 0.8,
     marginHorizontal: 16, marginTop: 24, marginBottom: 10,
   },
@@ -248,47 +249,47 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.75)', fontSize: 11,
     fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8,
   },
-  actionTitle: { color: COLORS.white, fontSize: 16, fontWeight: '700', marginTop: 6 },
+  actionTitle: { color: colors.white, fontSize: 16, fontWeight: '700', marginTop: 6 },
   actionDesc: { color: 'rgba(255,255,255,0.85)', fontSize: 12, marginTop: 6, lineHeight: 16 },
 
   myReportsCard: {
     flexDirection: 'row', alignItems: 'center',
     marginHorizontal: 16, marginTop: 12, borderRadius: 14,
-    paddingHorizontal: 16, paddingBottom: 14, paddingTop: 2, backgroundColor: COLORS.white,
-    elevation: 1, borderWidth: 1, borderColor: COLORS.border,
+    paddingHorizontal: 16, paddingBottom: 14, paddingTop: 2, backgroundColor: colors.surface,
+    elevation: 1, borderWidth: 1, borderColor: colors.border,
   },
-  myReportsArrow: { color: COLORS.grey, fontSize: 28, fontWeight: '300', marginLeft: 8 },
+  myReportsArrow: { color: colors.grey, fontSize: 28, fontWeight: '300', marginLeft: 8 },
   resourceCard: {
     flex: 1, marginHorizontal: 6, borderRadius: 14,
-    padding: 16, backgroundColor: COLORS.white,
+    padding: 16, backgroundColor: colors.surface,
     elevation: 1, minHeight: 120,
-    borderWidth: 1, borderColor: COLORS.border,
+    borderWidth: 1, borderColor: colors.border,
   },
   resourceBadge: {
     width: 44, height: 44, borderRadius: 12,
     alignItems: 'center', justifyContent: 'center',
   },
   resourceBadgeText: { fontSize: 13, fontWeight: '800' },
-  resourceTitle: { fontSize: 14, fontWeight: '700', color: COLORS.text, marginTop: 10 },
-  resourceDesc: { fontSize: 11, color: COLORS.textSecondary, marginTop: 4, lineHeight: 14 },
+  resourceTitle: { fontSize: 14, fontWeight: '700', color: colors.text, marginTop: 10 },
+  resourceDesc: { fontSize: 11, color: colors.textSecondary, marginTop: 4, lineHeight: 14 },
 
   tipCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: colors.surface,
     marginHorizontal: 16, marginTop: 24,
     borderRadius: 14, padding: 16,
-    borderLeftWidth: 4, borderLeftColor: COLORS.secondary,
+    borderLeftWidth: 4, borderLeftColor: colors.secondary,
     elevation: 1,
   },
   tipLabel: {
     fontSize: 11, fontWeight: '700',
-    color: COLORS.secondary, letterSpacing: 0.8,
+    color: colors.secondary, letterSpacing: 0.8,
     textTransform: 'uppercase', marginBottom: 6,
   },
-  tipText: { fontSize: 14, color: COLORS.text, lineHeight: 20 },
+  tipText: { fontSize: 14, color: colors.text, lineHeight: 20 },
 
   footerText: {
     textAlign: 'center', fontSize: 11,
-    color: COLORS.grey, marginTop: 24, paddingHorizontal: 24,
+    color: colors.grey, marginTop: 24, paddingHorizontal: 24,
   },
 });
 

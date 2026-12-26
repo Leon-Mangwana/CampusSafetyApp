@@ -3,7 +3,7 @@ import {
   View, Text, TouchableOpacity, StyleSheet, ScrollView, SafeAreaView,
   KeyboardAvoidingView, Platform, Alert, ActivityIndicator,
 } from 'react-native';
-import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import PasswordInput from '../components/PasswordInput';
 import ScreenHeader from '../components/ScreenHeader';
 import { changePassword } from '../services/account';
@@ -11,6 +11,7 @@ import { passwordError, MIN_PASSWORD_LENGTH } from '../utils/validators';
 import { friendlyAuthError } from '../utils/authErrors';
 
 const ChangePasswordScreen = ({ navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -54,7 +55,7 @@ const ChangePasswordScreen = ({ navigation }) => {
           <Text style={styles.label}>Current password</Text>
           <PasswordInput
             placeholder="Enter your current password"
-            placeholderTextColor={COLORS.grey}
+            placeholderTextColor={colors.grey}
             value={current}
             onChangeText={setCurrent}
             style={submitted && errors.current ? styles.inputError : null}
@@ -64,7 +65,7 @@ const ChangePasswordScreen = ({ navigation }) => {
           <Text style={styles.label}>New password</Text>
           <PasswordInput
             placeholder={`Minimum ${MIN_PASSWORD_LENGTH} characters`}
-            placeholderTextColor={COLORS.grey}
+            placeholderTextColor={colors.grey}
             value={next}
             onChangeText={setNext}
             style={submitted && errors.next ? styles.inputError : null}
@@ -74,7 +75,7 @@ const ChangePasswordScreen = ({ navigation }) => {
           <Text style={styles.label}>Confirm new password</Text>
           <PasswordInput
             placeholder="Re-enter your new password"
-            placeholderTextColor={COLORS.grey}
+            placeholderTextColor={colors.grey}
             value={confirm}
             onChangeText={setConfirm}
             style={submitted && errors.confirm ? styles.inputError : null}
@@ -94,7 +95,7 @@ const ChangePasswordScreen = ({ navigation }) => {
             accessibilityRole="button"
           >
             {saving
-              ? <ActivityIndicator color={COLORS.white} />
+              ? <ActivityIndicator color={colors.white} />
               : <Text style={styles.primaryButtonText}>Change Password</Text>}
           </TouchableOpacity>
         </ScrollView>
@@ -103,22 +104,22 @@ const ChangePasswordScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, paddingBottom: 40 },
-  label: { fontSize: 14, fontWeight: '600', color: COLORS.text, marginTop: 16, marginBottom: 8 },
-  inputError: { borderColor: COLORS.danger, borderWidth: 1.5 },
-  errorText: { color: COLORS.danger, fontSize: 12, marginTop: 4 },
+  label: { fontSize: 14, fontWeight: '600', color: colors.text, marginTop: 16, marginBottom: 8 },
+  inputError: { borderColor: colors.danger, borderWidth: 1.5 },
+  errorText: { color: colors.dangerText, fontSize: 12, marginTop: 4 },
   formError: {
-    backgroundColor: '#FFEBEE', borderRadius: 8, padding: 12, marginTop: 20,
-    borderLeftWidth: 4, borderLeftColor: COLORS.danger,
+    backgroundColor: colors.dangerBg, borderRadius: 8, padding: 12, marginTop: 20,
+    borderLeftWidth: 4, borderLeftColor: colors.danger,
   },
-  formErrorText: { color: COLORS.dangerDark, fontSize: 13, fontWeight: '500' },
+  formErrorText: { color: colors.onDangerBg, fontSize: 13, fontWeight: '500' },
   primaryButton: {
-    backgroundColor: COLORS.primary, borderRadius: 8, padding: 16, alignItems: 'center', marginTop: 28,
+    backgroundColor: colors.primary, borderRadius: 8, padding: 16, alignItems: 'center', marginTop: 28,
   },
   buttonDisabled: { opacity: 0.7 },
-  primaryButtonText: { color: COLORS.white, fontSize: 16, fontWeight: '600' },
+  primaryButtonText: { color: colors.white, fontSize: 16, fontWeight: '600' },
 });
 
 export default ChangePasswordScreen;

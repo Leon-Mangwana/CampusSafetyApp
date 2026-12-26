@@ -3,7 +3,7 @@ import {
   View, Text, TouchableOpacity, StyleSheet, ScrollView, SafeAreaView,
   KeyboardAvoidingView, Platform, Alert, ActivityIndicator,
 } from 'react-native';
-import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import PasswordInput from '../components/PasswordInput';
 import ScreenHeader from '../components/ScreenHeader';
 import { useAuth } from '../context/AuthContext';
@@ -21,6 +21,7 @@ const REMOVED = [
 ];
 
 const DeleteAccountScreen = ({ navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const { user, clearSession } = useAuth();
   const isStaff = user?.role === 'security' || user?.role === 'admin';
   const [password, setPassword] = useState('');
@@ -66,7 +67,7 @@ const DeleteAccountScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScreenHeader title="Delete Account" color={COLORS.danger} onBack={() => navigation.goBack()} />
+      <ScreenHeader title="Delete Account" color={colors.danger} onBack={() => navigation.goBack()} />
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -98,7 +99,7 @@ const DeleteAccountScreen = ({ navigation }) => {
               <Text style={styles.label}>Enter your password to confirm</Text>
               <PasswordInput
                 placeholder="Your password"
-                placeholderTextColor={COLORS.grey}
+                placeholderTextColor={colors.grey}
                 value={password}
                 onChangeText={(v) => { setPassword(v); setFormError(''); }}
               />
@@ -116,7 +117,7 @@ const DeleteAccountScreen = ({ navigation }) => {
                 accessibilityRole="button"
               >
                 {deleting
-                  ? <ActivityIndicator color={COLORS.white} />
+                  ? <ActivityIndicator color={colors.white} />
                   : <Text style={styles.deleteButtonText}>Delete My Account</Text>}
               </TouchableOpacity>
             </>
@@ -127,27 +128,27 @@ const DeleteAccountScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, paddingBottom: 40 },
   card: {
-    backgroundColor: COLORS.white, borderRadius: 12, padding: 16,
-    borderWidth: 1, borderColor: COLORS.border,
+    backgroundColor: colors.surface, borderRadius: 12, padding: 16,
+    borderWidth: 1, borderColor: colors.border,
   },
-  cardTitle: { fontSize: 15, fontWeight: '700', color: COLORS.text, marginBottom: 8 },
-  bullet: { fontSize: 14, color: COLORS.text, lineHeight: 22 },
-  body: { fontSize: 13, color: COLORS.textSecondary, lineHeight: 19 },
-  label: { fontSize: 14, fontWeight: '600', color: COLORS.text, marginTop: 24, marginBottom: 8 },
+  cardTitle: { fontSize: 15, fontWeight: '700', color: colors.text, marginBottom: 8 },
+  bullet: { fontSize: 14, color: colors.text, lineHeight: 22 },
+  body: { fontSize: 13, color: colors.textSecondary, lineHeight: 19 },
+  label: { fontSize: 14, fontWeight: '600', color: colors.text, marginTop: 24, marginBottom: 8 },
   formError: {
-    backgroundColor: '#FFEBEE', borderRadius: 8, padding: 12, marginTop: 16,
-    borderLeftWidth: 4, borderLeftColor: COLORS.danger,
+    backgroundColor: colors.dangerBg, borderRadius: 8, padding: 12, marginTop: 16,
+    borderLeftWidth: 4, borderLeftColor: colors.danger,
   },
-  formErrorText: { color: COLORS.dangerDark, fontSize: 13, fontWeight: '500' },
+  formErrorText: { color: colors.onDangerBg, fontSize: 13, fontWeight: '500' },
   deleteButton: {
-    backgroundColor: COLORS.danger, borderRadius: 8, padding: 16, alignItems: 'center', marginTop: 24,
+    backgroundColor: colors.danger, borderRadius: 8, padding: 16, alignItems: 'center', marginTop: 24,
   },
   buttonDisabled: { opacity: 0.7 },
-  deleteButtonText: { color: COLORS.white, fontSize: 16, fontWeight: '600' },
+  deleteButtonText: { color: colors.white, fontSize: 16, fontWeight: '600' },
 });
 
 export default DeleteAccountScreen;

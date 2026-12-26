@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { COLORS } from '../../constants/theme';
+import { useThemedStyles } from '../../context/ThemeContext';
 import { SeverityBadge, StatusBadge } from '../../components/Badge';
 import PlaceLabel from '../../components/PlaceLabel';
 import { openInMaps } from '../../utils/maps';
@@ -8,7 +8,9 @@ import { openInMaps } from '../../utils/maps';
 export const formatType = (type) =>
   type ? type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : 'Other';
 
-const IncidentCard = ({ incident, onStatus, onDelete, onOpen }) => (
+const IncidentCard = ({ incident, onStatus, onDelete, onOpen }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
+  return (
   <View style={styles.card}>
     <TouchableOpacity
       onPress={() => onOpen?.(incident)}
@@ -44,11 +46,11 @@ const IncidentCard = ({ incident, onStatus, onDelete, onOpen }) => (
           onPress={() => onOpen(incident)}
           accessibilityRole="button"
         >
-          <Text style={[styles.actionText, { color: COLORS.primary }]}>Details</Text>
+          <Text style={[styles.actionText, { color: colors.link }]}>Details</Text>
         </TouchableOpacity>
       )}
       <TouchableOpacity
-        style={[styles.actionButton, { backgroundColor: COLORS.primaryDark }]}
+        style={[styles.actionButton, { backgroundColor: colors.primaryDark }]}
         onPress={() => openInMaps(incident.latitude, incident.longitude, formatType(incident.type))}
         accessibilityRole="button"
       >
@@ -56,7 +58,7 @@ const IncidentCard = ({ incident, onStatus, onDelete, onOpen }) => (
       </TouchableOpacity>
       {incident.status === 'pending' && (
         <TouchableOpacity
-          style={[styles.actionButton, { backgroundColor: COLORS.primary }]}
+          style={[styles.actionButton, { backgroundColor: colors.primary }]}
           onPress={() => onStatus(incident.incidentId, 'active')}
           accessibilityRole="button"
         >
@@ -65,7 +67,7 @@ const IncidentCard = ({ incident, onStatus, onDelete, onOpen }) => (
       )}
       {incident.status !== 'resolved' && (
         <TouchableOpacity
-          style={[styles.actionButton, { backgroundColor: COLORS.success }]}
+          style={[styles.actionButton, { backgroundColor: colors.success }]}
           onPress={() => onStatus(incident.incidentId, 'resolved')}
           accessibilityRole="button"
         >
@@ -73,7 +75,7 @@ const IncidentCard = ({ incident, onStatus, onDelete, onOpen }) => (
         </TouchableOpacity>
       )}
       <TouchableOpacity
-        style={[styles.actionButton, { backgroundColor: COLORS.danger }]}
+        style={[styles.actionButton, { backgroundColor: colors.danger }]}
         onPress={() => onDelete(incident.incidentId)}
         accessibilityRole="button"
       >
@@ -81,20 +83,21 @@ const IncidentCard = ({ incident, onStatus, onDelete, onOpen }) => (
       </TouchableOpacity>
     </View>
   </View>
-);
+  );
+};
 
-const styles = StyleSheet.create({
-  card: { backgroundColor: COLORS.white, borderRadius: 12, padding: 14, marginBottom: 8, elevation: 1 },
+const createStyles = (colors) => StyleSheet.create({
+  card: { backgroundColor: colors.surface, borderRadius: 12, padding: 14, marginBottom: 8, elevation: 1 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  type: { fontSize: 15, fontWeight: '600', color: COLORS.text },
-  desc: { fontSize: 13, color: COLORS.textSecondary, marginTop: 6 },
-  note: { fontSize: 12, color: COLORS.warning, fontWeight: '600', marginTop: 6 },
+  type: { fontSize: 15, fontWeight: '600', color: colors.text },
+  desc: { fontSize: 13, color: colors.textSecondary, marginTop: 6 },
+  note: { fontSize: 12, color: colors.warningText, fontWeight: '600', marginTop: 6 },
   footer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
-  time: { fontSize: 12, color: COLORS.grey },
+  time: { fontSize: 12, color: colors.grey },
   actionRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', marginTop: 10, gap: 8 },
-  detailsButton: { backgroundColor: COLORS.white, borderWidth: 1, borderColor: COLORS.primary, paddingVertical: 7 },
+  detailsButton: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primary, paddingVertical: 7 },
   actionButton: { borderRadius: 6, paddingVertical: 8, paddingHorizontal: 14 },
-  actionText: { color: COLORS.white, fontWeight: '600', fontSize: 13 },
+  actionText: { color: colors.white, fontWeight: '600', fontSize: 13 },
 });
 
 export default React.memo(IncidentCard);

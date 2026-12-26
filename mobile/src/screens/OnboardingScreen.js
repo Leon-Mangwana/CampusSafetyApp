@@ -4,7 +4,8 @@ import {
 } from 'react-native';
 import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS } from '../constants/theme';
+import { readableOnSurface } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { useOnboarding } from '../context/OnboardingContext';
 import { getPushPermissionStatus, requestPushPermission } from '../services/push';
@@ -17,23 +18,24 @@ const PERMISSION_LABEL = {
 
 /** One permission: what it is for, and a button that triggers the system prompt. */
 const PermissionCard = ({ icon, title, reason, status, onAllow, busy }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const granted = status === 'granted';
   const denied = status === 'denied';
   const unavailable = status === 'unavailable';
   return (
     <View style={styles.permissionCard}>
       <View style={styles.permissionHeader}>
-        <Ionicons name={icon} size={22} color={COLORS.primary} />
+        <Ionicons name={icon} size={22} color={colors.link} />
         <Text style={styles.permissionTitle}>{title}</Text>
-        {granted && <Ionicons name="checkmark-circle" size={22} color={COLORS.success} />}
+        {granted && <Ionicons name="checkmark-circle" size={22} color={colors.successText} />}
       </View>
       <Text style={styles.permissionReason}>{reason}</Text>
       {granted || denied ? (
-        <Text style={[styles.permissionStatus, denied && { color: COLORS.textSecondary }]}>
+        <Text style={[styles.permissionStatus, denied && { color: colors.textSecondary }]}>
           {PERMISSION_LABEL[status]}
         </Text>
       ) : unavailable ? (
-        <Text style={[styles.permissionStatus, { color: COLORS.textSecondary }]}>Not available on this device</Text>
+        <Text style={[styles.permissionStatus, { color: colors.textSecondary }]}>Not available on this device</Text>
       ) : (
         <TouchableOpacity
           style={[styles.allowButton, busy && styles.disabled]}
@@ -55,6 +57,7 @@ const PermissionCard = ({ icon, title, reason, status, onAllow, busy }) => {
  * can be skipped; nothing here is required to use the app.
  */
 const OnboardingScreen = () => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const { user } = useAuth();
   const { complete } = useOnboarding();
   const { width } = useWindowDimensions();
@@ -137,8 +140,8 @@ const OnboardingScreen = () => {
       >
         {slides.map((slide) => (
           <ScrollView key={slide.key} style={{ width }} contentContainerStyle={styles.page}>
-            <View style={[styles.iconCircle, { backgroundColor: `${slide.color}1A` }]}>
-              <Ionicons name={slide.icon} size={72} color={slide.color} />
+            <View style={[styles.iconCircle, { backgroundColor: `${readableOnSurface(colors, slide.color)}26` }]}>
+              <Ionicons name={slide.icon} size={72} color={readableOnSurface(colors, slide.color)} />
             </View>
             <Text style={styles.title} accessibilityRole="header">{slide.title}</Text>
             {slide.body.map((paragraph) => (
@@ -197,42 +200,42 @@ const OnboardingScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.white },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.surface },
   topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 20, paddingTop: 16, minHeight: 44 },
-  skipText: { fontSize: 15, fontWeight: '600', color: COLORS.textSecondary },
+  skipText: { fontSize: 15, fontWeight: '600', color: colors.textSecondary },
   pager: { flex: 1 },
   page: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 28, paddingVertical: 24 },
   iconCircle: {
     width: 148, height: 148, borderRadius: 74, alignItems: 'center', justifyContent: 'center', marginBottom: 32,
   },
-  title: { fontSize: 24, fontWeight: '700', color: COLORS.text, textAlign: 'center', marginBottom: 14 },
-  body: { fontSize: 16, color: COLORS.textSecondary, textAlign: 'center', lineHeight: 24, marginBottom: 12 },
+  title: { fontSize: 24, fontWeight: '700', color: colors.text, textAlign: 'center', marginBottom: 14 },
+  body: { fontSize: 16, color: colors.textSecondary, textAlign: 'center', lineHeight: 24, marginBottom: 12 },
   permissionCard: {
-    alignSelf: 'stretch', borderWidth: 1, borderColor: COLORS.border, borderRadius: 12,
-    padding: 16, marginTop: 14, backgroundColor: COLORS.white,
+    alignSelf: 'stretch', borderWidth: 1, borderColor: colors.border, borderRadius: 12,
+    padding: 16, marginTop: 14, backgroundColor: colors.surface,
   },
   permissionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  permissionTitle: { flex: 1, fontSize: 16, fontWeight: '700', color: COLORS.text },
-  permissionReason: { fontSize: 14, color: COLORS.textSecondary, lineHeight: 20, marginTop: 8 },
-  permissionStatus: { fontSize: 13, fontWeight: '600', color: COLORS.success, marginTop: 12 },
+  permissionTitle: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },
+  permissionReason: { fontSize: 14, color: colors.textSecondary, lineHeight: 20, marginTop: 8 },
+  permissionStatus: { fontSize: 13, fontWeight: '600', color: colors.successText, marginTop: 12 },
   allowButton: {
-    marginTop: 12, borderWidth: 1.5, borderColor: COLORS.primary, borderRadius: 8,
+    marginTop: 12, borderWidth: 1.5, borderColor: colors.primary, borderRadius: 8,
     paddingVertical: 10, alignItems: 'center',
   },
-  allowButtonText: { color: COLORS.primary, fontSize: 15, fontWeight: '600' },
+  allowButtonText: { color: colors.link, fontSize: 15, fontWeight: '600' },
   disabled: { opacity: 0.5 },
   footer: { paddingHorizontal: 20, paddingBottom: 24, paddingTop: 8 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: 20 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.greyMedium },
-  dotActive: { width: 22, backgroundColor: COLORS.primary },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.greyMedium },
+  dotActive: { width: 22, backgroundColor: colors.primary },
   buttons: { flexDirection: 'row', gap: 12 },
   backButton: {
-    flex: 1, borderWidth: 1.5, borderColor: COLORS.border, borderRadius: 8, padding: 16, alignItems: 'center',
+    flex: 1, borderWidth: 1.5, borderColor: colors.border, borderRadius: 8, padding: 16, alignItems: 'center',
   },
-  backButtonText: { color: COLORS.text, fontSize: 16, fontWeight: '600' },
-  nextButton: { flex: 2, backgroundColor: COLORS.primary, borderRadius: 8, padding: 16, alignItems: 'center' },
-  nextButtonText: { color: COLORS.white, fontSize: 16, fontWeight: '600' },
+  backButtonText: { color: colors.text, fontSize: 16, fontWeight: '600' },
+  nextButton: { flex: 2, backgroundColor: colors.primary, borderRadius: 8, padding: 16, alignItems: 'center' },
+  nextButtonText: { color: colors.white, fontSize: 16, fontWeight: '600' },
 });
 
 export default OnboardingScreen;

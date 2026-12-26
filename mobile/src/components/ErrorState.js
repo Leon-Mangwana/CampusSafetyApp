@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 
 /**
  * Shown instead of data when a request fails. Never substitute demo data in a
@@ -13,7 +13,9 @@ const ErrorState = ({
   retryLabel = 'Retry',
   compact = false,
   style,
-}) => (
+}) => {
+  const { styles } = useThemedStyles(createStyles);
+  return (
   <View style={[styles.container, compact && styles.compact, style]} accessibilityRole="alert">
     <Text style={styles.title}>⚠ {title}</Text>
     {!!message && <Text style={styles.message}>{message}</Text>}
@@ -23,31 +25,32 @@ const ErrorState = ({
       </TouchableOpacity>
     )}
   </View>
-);
+  );
+};
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
-    backgroundColor: '#FFF3CD',
+    backgroundColor: colors.warningBg,
     borderRadius: 10,
     padding: 16,
     marginVertical: 8,
     borderLeftWidth: 4,
-    borderLeftColor: COLORS.warning,
+    borderLeftColor: colors.warning,
     alignItems: 'flex-start',
   },
   compact: { padding: 12 },
-  title: { color: '#856404', fontSize: 14, fontWeight: '700' },
-  message: { color: '#856404', fontSize: 12, marginTop: 4, lineHeight: 17 },
+  title: { color: colors.onWarningBg, fontSize: 14, fontWeight: '700' },
+  message: { color: colors.onWarningBg, fontSize: 12, marginTop: 4, lineHeight: 17 },
   button: {
     marginTop: 10,
-    backgroundColor: COLORS.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: COLORS.warning,
+    borderColor: colors.warning,
     borderRadius: 6,
     paddingVertical: 6,
     paddingHorizontal: 14,
   },
-  buttonText: { color: '#856404', fontSize: 13, fontWeight: '700' },
+  buttonText: { color: colors.onWarningBg, fontSize: 13, fontWeight: '700' },
 });
 
 export default ErrorState;

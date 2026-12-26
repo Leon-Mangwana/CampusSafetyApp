@@ -3,7 +3,7 @@ import {
   View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, SafeAreaView,
   KeyboardAvoidingView, Platform, Alert, ActivityIndicator,
 } from 'react-native';
-import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import ScreenHeader from '../components/ScreenHeader';
 import { sendBroadcast } from '../services/api';
 
@@ -19,6 +19,7 @@ const AUDIENCES = [
 
 /** Staff only: send an announcement to every phone in the chosen audience. */
 const BroadcastScreen = ({ navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const [audience, setAudience] = useState('everyone');
@@ -98,7 +99,7 @@ const BroadcastScreen = ({ navigation }) => {
           <TextInput
             style={styles.input}
             placeholder="Campus Safety Announcement"
-            placeholderTextColor={COLORS.grey}
+            placeholderTextColor={colors.grey}
             value={title}
             onChangeText={(v) => { setTitle(v); setFormError(''); }}
             maxLength={MAX_TITLE}
@@ -108,7 +109,7 @@ const BroadcastScreen = ({ navigation }) => {
           <TextInput
             style={[styles.input, styles.textArea]}
             placeholder="e.g. The main gate is closed until 6pm. Use the east gate."
-            placeholderTextColor={COLORS.grey}
+            placeholderTextColor={colors.grey}
             value={message}
             onChangeText={(v) => { setMessage(v); setFormError(''); }}
             maxLength={MAX_MESSAGE}
@@ -130,7 +131,7 @@ const BroadcastScreen = ({ navigation }) => {
             accessibilityRole="button"
           >
             {sending
-              ? <ActivityIndicator color={COLORS.white} />
+              ? <ActivityIndicator color={colors.white} />
               : <Text style={styles.buttonText}>Send to {audienceInfo.label}</Text>}
           </TouchableOpacity>
           <Text style={styles.footnote}>You can send up to 5 announcements an hour.</Text>
@@ -140,34 +141,34 @@ const BroadcastScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.white },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.surface },
   content: { padding: 20, paddingBottom: 40 },
-  intro: { fontSize: 13, color: COLORS.textSecondary, lineHeight: 19 },
-  label: { fontSize: 14, fontWeight: '600', color: COLORS.text, marginTop: 20, marginBottom: 8 },
+  intro: { fontSize: 13, color: colors.textSecondary, lineHeight: 19 },
+  label: { fontSize: 14, fontWeight: '600', color: colors.text, marginTop: 20, marginBottom: 8 },
   chipRow: { flexDirection: 'row', gap: 8 },
   chip: {
-    flex: 1, borderWidth: 1.5, borderColor: COLORS.border, borderRadius: 20,
+    flex: 1, borderWidth: 1.5, borderColor: colors.border, borderRadius: 20,
     paddingVertical: 10, alignItems: 'center',
   },
-  chipSelected: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
-  chipText: { fontSize: 13, color: COLORS.text, fontWeight: '600' },
-  chipTextSelected: { color: COLORS.white },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipText: { fontSize: 13, color: colors.text, fontWeight: '600' },
+  chipTextSelected: { color: colors.white },
   input: {
-    borderWidth: 1, borderColor: COLORS.border, borderRadius: 8, padding: 14,
-    fontSize: 15, backgroundColor: COLORS.greyLight, color: COLORS.text,
+    borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 14,
+    fontSize: 15, backgroundColor: colors.greyLight, color: colors.text,
   },
   textArea: { minHeight: 120 },
-  counter: { fontSize: 12, color: COLORS.textSecondary, textAlign: 'right', marginTop: 4 },
+  counter: { fontSize: 12, color: colors.textSecondary, textAlign: 'right', marginTop: 4 },
   formError: {
-    backgroundColor: '#FFEBEE', borderRadius: 8, padding: 12, marginTop: 16,
-    borderLeftWidth: 4, borderLeftColor: COLORS.danger,
+    backgroundColor: colors.dangerBg, borderRadius: 8, padding: 12, marginTop: 16,
+    borderLeftWidth: 4, borderLeftColor: colors.danger,
   },
-  formErrorText: { color: COLORS.dangerDark, fontSize: 13, fontWeight: '500' },
-  button: { backgroundColor: COLORS.primary, borderRadius: 8, padding: 16, alignItems: 'center', marginTop: 24 },
+  formErrorText: { color: colors.onDangerBg, fontSize: 13, fontWeight: '500' },
+  button: { backgroundColor: colors.primary, borderRadius: 8, padding: 16, alignItems: 'center', marginTop: 24 },
   buttonDisabled: { opacity: 0.7 },
-  buttonText: { color: COLORS.white, fontSize: 16, fontWeight: '600' },
-  footnote: { fontSize: 12, color: COLORS.textSecondary, textAlign: 'center', marginTop: 10 },
+  buttonText: { color: colors.white, fontSize: 16, fontWeight: '600' },
+  footnote: { fontSize: 12, color: colors.textSecondary, textAlign: 'center', marginTop: 10 },
 });
 
 export default BroadcastScreen;

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal, View, Text, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
-import { COLORS, DEFAULT_CAMPUS } from '../constants/theme';
+import { DEFAULT_CAMPUS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import ScreenHeader from './ScreenHeader';
 import LeafletMap from './LeafletMap';
 
@@ -12,6 +13,7 @@ import LeafletMap from './LeafletMap';
  * previously chosen spot. `onConfirm` receives { latitude, longitude }.
  */
 const LocationPickerModal = ({ visible, initial, initialIsPick, onCancel, onConfirm }) => {
+  const { styles } = useThemedStyles(createStyles);
   const mapRef = useRef(null);
   const [picked, setPicked] = useState(null);
 
@@ -63,13 +65,13 @@ const LocationPickerModal = ({ visible, initial, initialIsPick, onCancel, onConf
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.white },
-  footer: { padding: 16, borderTopWidth: 1, borderTopColor: COLORS.border, backgroundColor: COLORS.white },
-  hint: { fontSize: 13, color: COLORS.textSecondary, textAlign: 'center', marginBottom: 12 },
-  button: { backgroundColor: COLORS.primary, borderRadius: 8, padding: 16, alignItems: 'center' },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.surface },
+  footer: { padding: 16, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
+  hint: { fontSize: 13, color: colors.textSecondary, textAlign: 'center', marginBottom: 12 },
+  button: { backgroundColor: colors.primary, borderRadius: 8, padding: 16, alignItems: 'center' },
   buttonDisabled: { opacity: 0.5 },
-  buttonText: { color: COLORS.white, fontSize: 16, fontWeight: '600' },
+  buttonText: { color: colors.white, fontSize: 16, fontWeight: '600' },
 });
 
 export default LocationPickerModal;

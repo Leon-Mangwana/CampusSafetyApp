@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { signInWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
 import { auth } from '../services/firebase';
-import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import { APP_NAME } from '../constants/branding';
 import { useAuth } from '../context/AuthContext';
 import { registerUser } from '../services/api';
@@ -42,6 +42,7 @@ const validateContactName = (value) => {
 };
 
 const RegisterScreen = ({ navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const { signIn } = useAuth();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -173,7 +174,7 @@ const RegisterScreen = ({ navigation }) => {
           <TextInput
             style={fieldStyle('fullName')}
             placeholder="Enter your full name"
-            placeholderTextColor={COLORS.grey}
+            placeholderTextColor={colors.grey}
             value={fullName}
             onChangeText={setFullName}
             onBlur={() => markTouched('fullName')}
@@ -186,7 +187,7 @@ const RegisterScreen = ({ navigation }) => {
           <TextInput
             style={fieldStyle('email')}
             placeholder="e.g. student@university.ac.zw"
-            placeholderTextColor={COLORS.grey}
+            placeholderTextColor={colors.grey}
             value={email}
             onChangeText={setEmail}
             onBlur={() => markTouched('email')}
@@ -201,7 +202,7 @@ const RegisterScreen = ({ navigation }) => {
           <TextInput
             style={fieldStyle('phone')}
             placeholder="+263 7X XXX XXXX"
-            placeholderTextColor={COLORS.grey}
+            placeholderTextColor={colors.grey}
             value={phone}
             onChangeText={setPhone}
             onBlur={() => markTouched('phone')}
@@ -228,7 +229,7 @@ const RegisterScreen = ({ navigation }) => {
                 <TextInput
                   style={contactFieldStyle(index, 'name')}
                   placeholder="Name (e.g. Mum, Roommate)"
-                  placeholderTextColor={COLORS.grey}
+                  placeholderTextColor={colors.grey}
                   value={c.name}
                   onChangeText={(v) => updateContact(index, 'name', v)}
                   onBlur={() => markTouched(nameKey)}
@@ -239,7 +240,7 @@ const RegisterScreen = ({ navigation }) => {
                 <TextInput
                   style={[contactFieldStyle(index, 'phone'), { marginTop: 8 }]}
                   placeholder="+263 7X XXX XXXX"
-                  placeholderTextColor={COLORS.grey}
+                  placeholderTextColor={colors.grey}
                   value={c.phone}
                   onChangeText={(v) => updateContact(index, 'phone', v)}
                   onBlur={() => markTouched(phoneKey)}
@@ -256,7 +257,7 @@ const RegisterScreen = ({ navigation }) => {
           <Text style={styles.label}>Password *</Text>
           <PasswordInput
             placeholder={`Minimum ${MIN_PASSWORD_LENGTH} characters`}
-            placeholderTextColor={COLORS.grey}
+            placeholderTextColor={colors.grey}
             value={password}
             onChangeText={setPassword}
             onBlur={() => markTouched('password')}
@@ -269,7 +270,7 @@ const RegisterScreen = ({ navigation }) => {
           <Text style={styles.label}>Confirm Password *</Text>
           <PasswordInput
             placeholder="Re-enter your password"
-            placeholderTextColor={COLORS.grey}
+            placeholderTextColor={colors.grey}
             value={confirmPassword}
             onChangeText={setConfirmPassword}
             onBlur={() => markTouched('confirmPassword')}
@@ -291,7 +292,7 @@ const RegisterScreen = ({ navigation }) => {
             disabled={loading}
           >
             {loading ? (
-              <ActivityIndicator color={COLORS.white} />
+              <ActivityIndicator color={colors.white} />
             ) : (
               <Text style={styles.registerButtonText}>Create Account</Text>
             )}
@@ -311,63 +312,63 @@ const RegisterScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.white },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.surface },
   scrollContent: { flexGrow: 1, padding: 24, paddingTop: 48 },
   header: { marginBottom: 24 },
-  title: { fontSize: 26, fontWeight: '700', color: COLORS.text },
-  subtitle: { fontSize: 14, color: COLORS.textSecondary, marginTop: 4 },
+  title: { fontSize: 26, fontWeight: '700', color: colors.text },
+  subtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 4 },
   form: { width: '100%' },
-  label: { fontSize: 14, fontWeight: '500', color: COLORS.text, marginBottom: 6, marginTop: 12 },
+  label: { fontSize: 14, fontWeight: '500', color: colors.text, marginBottom: 6, marginTop: 12 },
   input: {
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 8,
     padding: 14,
     fontSize: 15,
-    color: COLORS.text,
-    backgroundColor: COLORS.greyLight,
+    color: colors.text,
+    backgroundColor: colors.greyLight,
   },
   inputError: {
-    borderColor: COLORS.danger,
+    borderColor: colors.danger,
     borderWidth: 1.5,
   },
   errorText: {
-    color: COLORS.danger,
+    color: colors.dangerText,
     fontSize: 12,
     marginTop: 4,
     fontWeight: '500',
   },
   formError: {
-    color: COLORS.danger,
+    color: colors.dangerText,
     fontSize: 13,
     marginTop: 16,
     fontWeight: '600',
     textAlign: 'center',
   },
   registerButton: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
     marginTop: 20,
   },
   buttonDisabled: { opacity: 0.7 },
-  registerButtonText: { color: COLORS.white, fontSize: 16, fontWeight: '600' },
+  registerButtonText: { color: colors.white, fontSize: 16, fontWeight: '600' },
   signInLink: { alignItems: 'center', marginTop: 20, marginBottom: 32 },
-  signInLinkText: { color: COLORS.primary, fontSize: 14 },
+  signInLinkText: { color: colors.link, fontSize: 14 },
   sectionHeader: {
-    fontSize: 15, fontWeight: '700', color: COLORS.text, marginTop: 20,
+    fontSize: 15, fontWeight: '700', color: colors.text, marginTop: 20,
   },
   sectionSubtext: {
-    fontSize: 12, color: COLORS.textSecondary, marginTop: 2, marginBottom: 4,
+    fontSize: 12, color: colors.textSecondary, marginTop: 2, marginBottom: 4,
   },
   contactBlock: {
-    borderWidth: 1, borderColor: COLORS.border, borderRadius: 8,
-    padding: 12, marginTop: 10, backgroundColor: COLORS.white,
+    borderWidth: 1, borderColor: colors.border, borderRadius: 8,
+    padding: 12, marginTop: 10, backgroundColor: colors.surface,
   },
   contactBlockTitle: {
-    fontSize: 13, fontWeight: '600', color: COLORS.primary, marginBottom: 6,
+    fontSize: 13, fontWeight: '600', color: colors.link, marginBottom: 6,
   },
 });
 

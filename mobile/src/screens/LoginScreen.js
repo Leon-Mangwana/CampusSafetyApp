@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { signInWithEmailAndPassword, signOut as fbSignOut } from 'firebase/auth';
 import { auth } from '../services/firebase';
-import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { getProfile } from '../services/api';
 
@@ -17,6 +17,7 @@ import AppLogo from '../components/AppLogo';
 const ADMIN_ROLES = ['admin', 'security'];
 
 const LoginScreen = ({ navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const [loginAs, setLoginAs] = useState('student'); // 'student' | 'admin'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -138,7 +139,7 @@ const LoginScreen = ({ navigation }) => {
     >
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <AppLogo tileColor={isAdminTab ? COLORS.primaryDark : COLORS.primary} style={styles.logo} />
+          <AppLogo tileColor={isAdminTab ? colors.primaryDark : colors.primary} style={styles.logo} />
           <Text style={styles.title}>Welcome Back</Text>
           <Text style={styles.subtitle}>
             {isAdminTab ? 'Admin / Security portal' : 'Sign in with your university email'}
@@ -157,7 +158,7 @@ const LoginScreen = ({ navigation }) => {
           <TouchableOpacity
             style={[
               styles.roleTab,
-              isAdminTab && { ...styles.roleTabActive, backgroundColor: COLORS.primaryDark },
+              isAdminTab && { ...styles.roleTabActive, backgroundColor: colors.primaryDark },
             ]}
             onPress={() => setLoginAs('admin')}
           >
@@ -174,7 +175,7 @@ const LoginScreen = ({ navigation }) => {
           <TextInput
             style={[styles.input, emailError && styles.inputError]}
             placeholder="e.g. student@university.ac.zw"
-            placeholderTextColor={COLORS.grey}
+            placeholderTextColor={colors.grey}
             value={email}
             onChangeText={onEmailChange}
             onBlur={onEmailBlur}
@@ -187,7 +188,7 @@ const LoginScreen = ({ navigation }) => {
           <Text style={styles.label}>Password</Text>
           <PasswordInput
             placeholder="Enter your password"
-            placeholderTextColor={COLORS.grey}
+            placeholderTextColor={colors.grey}
             value={password}
             onChangeText={setPassword}
           />
@@ -195,14 +196,14 @@ const LoginScreen = ({ navigation }) => {
           <TouchableOpacity
             style={[
               styles.signInButton,
-              isAdminTab && { backgroundColor: COLORS.primaryDark },
+              isAdminTab && { backgroundColor: colors.primaryDark },
               loading && styles.buttonDisabled,
             ]}
             onPress={handleLogin}
             disabled={loading}
           >
             {loading ? (
-              <ActivityIndicator color={COLORS.white} />
+              <ActivityIndicator color={colors.white} />
             ) : (
               <Text style={styles.signInButtonText}>
                 {isAdminTab ? 'Sign In as Admin' : 'Sign In as Student'}
@@ -240,58 +241,58 @@ const LoginScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.white },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.surface },
   scrollContent: { flexGrow: 1, justifyContent: 'center', padding: 24 },
   header: { alignItems: 'center', marginBottom: 32 },
   logo: { marginBottom: 20 },
-  title: { fontSize: 24, fontWeight: '700', color: COLORS.text, marginBottom: 4 },
-  subtitle: { fontSize: 14, color: COLORS.textSecondary },
+  title: { fontSize: 24, fontWeight: '700', color: colors.text, marginBottom: 4 },
+  subtitle: { fontSize: 14, color: colors.textSecondary },
   form: { width: '100%' },
-  label: { fontSize: 14, fontWeight: '500', color: COLORS.text, marginBottom: 6, marginTop: 12 },
+  label: { fontSize: 14, fontWeight: '500', color: colors.text, marginBottom: 6, marginTop: 12 },
   input: {
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 8,
     padding: 14,
     fontSize: 15,
-    color: COLORS.text,
-    backgroundColor: COLORS.greyLight,
+    color: colors.text,
+    backgroundColor: colors.greyLight,
   },
   inputError: {
-    borderColor: COLORS.danger,
+    borderColor: colors.danger,
     borderWidth: 1.5,
   },
   errorText: {
-    color: COLORS.danger,
+    color: colors.dangerText,
     fontSize: 12,
     marginTop: 6,
   },
   signInButton: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
     marginTop: 24,
   },
   buttonDisabled: { opacity: 0.7 },
-  signInButtonText: { color: COLORS.white, fontSize: 16, fontWeight: '600' },
+  signInButtonText: { color: colors.white, fontSize: 16, fontWeight: '600' },
   forgotPassword: { alignItems: 'center', marginTop: 16 },
-  forgotPasswordText: { color: COLORS.primary, fontSize: 14 },
+  forgotPasswordText: { color: colors.link, fontSize: 14 },
   divider: { flexDirection: 'row', alignItems: 'center', marginVertical: 24 },
-  dividerLine: { flex: 1, height: 1, backgroundColor: COLORS.border },
-  dividerText: { marginHorizontal: 12, color: COLORS.grey, fontSize: 14 },
+  dividerLine: { flex: 1, height: 1, backgroundColor: colors.border },
+  dividerText: { marginHorizontal: 12, color: colors.grey, fontSize: 14 },
   createAccountButton: {
     borderWidth: 1.5,
-    borderColor: COLORS.primary,
+    borderColor: colors.primary,
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
   },
-  createAccountText: { color: COLORS.primary, fontSize: 16, fontWeight: '600' },
+  createAccountText: { color: colors.link, fontSize: 16, fontWeight: '600' },
   roleToggle: {
     flexDirection: 'row',
-    backgroundColor: COLORS.greyLight,
+    backgroundColor: colors.greyLight,
     borderRadius: 10,
     padding: 4,
     marginBottom: 16,
@@ -303,18 +304,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   roleTabActive: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.15,
     shadowRadius: 2,
   },
-  roleTabText: { fontSize: 14, fontWeight: '600', color: COLORS.textSecondary },
-  roleTabTextActive: { color: COLORS.white },
+  roleTabText: { fontSize: 14, fontWeight: '600', color: colors.textSecondary },
+  roleTabTextActive: { color: colors.white },
   adminNote: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     textAlign: 'center',
     marginTop: 20,
     fontStyle: 'italic',
