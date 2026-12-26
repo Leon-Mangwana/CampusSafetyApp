@@ -2,7 +2,7 @@ import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react'
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet, RefreshControl, SafeAreaView, FlatList, Alert,
 } from 'react-native';
-import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import {
   getIncidents, getSOSAlerts, getIncidentStats, updateIncidentStatus, deleteIncident, resolveSOSAlert,
 } from '../services/api';
@@ -25,6 +25,7 @@ const STATUS_FILTERS = [
 ];
 
 const SecurityDashboardScreen = ({ navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const [segment, setSegment] = useState('sos');
   const [stats, setStats] = useState({});
   const [incidents, setIncidents] = useState([]);
@@ -187,7 +188,7 @@ const SecurityDashboardScreen = ({ navigation }) => {
         <Text style={styles.historyTime}>{new Date(item.timestamp).toLocaleString()}</Text>
       </View>
     );
-  }, [segment, now, handleTrack, handleSOSRespond, handleStatusUpdate, handleDeleteIncident, handleOpenIncident]);
+  }, [segment, now, handleTrack, handleSOSRespond, handleStatusUpdate, handleDeleteIncident, handleOpenIncident, styles]);
 
   const segmentError = errors[segment];
   const emptyText = {
@@ -231,7 +232,7 @@ const SecurityDashboardScreen = ({ navigation }) => {
           <TextInput
             style={styles.searchInput}
             placeholder="Search description or type"
-            placeholderTextColor={COLORS.grey}
+            placeholderTextColor={colors.grey}
             value={search}
             onChangeText={setSearch}
             autoCorrect={false}
@@ -287,44 +288,44 @@ const SecurityDashboardScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   header: {
-    backgroundColor: COLORS.primaryDark, padding: 16,
+    backgroundColor: colors.primaryDark, padding: 16,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
-  headerTitle: { color: COLORS.white, fontSize: 18, fontWeight: '700' },
+  headerTitle: { color: colors.white, fontSize: 18, fontWeight: '700' },
   backButton: { width: 60 },
-  backText: { color: COLORS.white, fontSize: 15, fontWeight: '600' },
+  backText: { color: colors.white, fontSize: 15, fontWeight: '600' },
   content: { padding: 12, paddingBottom: 32 },
   filterBar: {
-    paddingHorizontal: 12, paddingVertical: 10, backgroundColor: COLORS.white,
-    borderBottomWidth: 1, borderBottomColor: COLORS.border,
+    paddingHorizontal: 12, paddingVertical: 10, backgroundColor: colors.surface,
+    borderBottomWidth: 1, borderBottomColor: colors.border,
   },
   searchInput: {
-    borderWidth: 1, borderColor: COLORS.border, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8,
-    fontSize: 14, backgroundColor: COLORS.greyLight, color: COLORS.text,
+    borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8,
+    fontSize: 14, backgroundColor: colors.greyLight, color: colors.text,
   },
   filterRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
   filterChip: {
-    flex: 1, borderWidth: 1, borderColor: COLORS.border, borderRadius: 16,
+    flex: 1, borderWidth: 1, borderColor: colors.border, borderRadius: 16,
     paddingVertical: 6, alignItems: 'center',
   },
-  filterChipSelected: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
-  filterChipText: { fontSize: 12, fontWeight: '600', color: COLORS.text },
-  filterChipTextSelected: { color: COLORS.white },
+  filterChipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  filterChipText: { fontSize: 12, fontWeight: '600', color: colors.text },
+  filterChipTextSelected: { color: colors.white },
   emptyCard: {
-    backgroundColor: COLORS.white, borderRadius: 12, padding: 14,
-    marginBottom: 8, borderWidth: 1, borderColor: COLORS.border, alignItems: 'center',
+    backgroundColor: colors.surface, borderRadius: 12, padding: 14,
+    marginBottom: 8, borderWidth: 1, borderColor: colors.border, alignItems: 'center',
   },
-  emptyText: { color: COLORS.textSecondary, fontSize: 13 },
+  emptyText: { color: colors.textSecondary, fontSize: 13 },
   historyCard: {
-    backgroundColor: COLORS.white, borderRadius: 10, padding: 12,
-    marginBottom: 6, borderLeftWidth: 3, borderLeftColor: COLORS.grey,
+    backgroundColor: colors.surface, borderRadius: 10, padding: 12,
+    marginBottom: 6, borderLeftWidth: 3, borderLeftColor: colors.grey,
   },
   historyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  historyUser: { flex: 1, fontSize: 13, fontWeight: '700', color: COLORS.text, marginRight: 8 },
-  historyTime: { fontSize: 11, color: COLORS.textSecondary, marginTop: 2 },
+  historyUser: { flex: 1, fontSize: 13, fontWeight: '700', color: colors.text, marginRight: 8 },
+  historyTime: { fontSize: 11, color: colors.textSecondary, marginTop: 2 },
 });
 
 export default SecurityDashboardScreen;
