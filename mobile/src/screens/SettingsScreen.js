@@ -4,7 +4,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Constants from 'expo-constants';
-import { COLORS } from '../constants/theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import { PRIVACY_POLICY_URL } from '../constants/config';
 import { useAuth } from '../context/AuthContext';
 import { useDevicePrefs } from '../context/DevicePrefsContext';
@@ -19,8 +19,16 @@ import AppLogo from '../components/AppLogo';
 
 const APP_VERSION = Constants.expoConfig?.version || '';
 
+const THEME_OPTIONS = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'system', label: 'Match phone' },
+];
+
 /** One tappable row inside a card: label, optional hint, chevron. */
-const NavRow = ({ label, hint, onPress, danger, last }) => (
+const NavRow = ({ label, hint, onPress, danger, last }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
+  return (
   <TouchableOpacity
     style={[styles.navRow, !last && styles.rowDivider]}
     onPress={onPress}
@@ -28,17 +36,20 @@ const NavRow = ({ label, hint, onPress, danger, last }) => (
     accessibilityLabel={hint ? `${label}. ${hint}` : label}
   >
     <View style={styles.rowText}>
-      <Text style={[styles.rowLabel, danger && { color: COLORS.danger }]}>{label}</Text>
+      <Text style={[styles.rowLabel, danger && { color: colors.dangerText }]}>{label}</Text>
       {!!hint && <Text style={styles.rowHint}>{hint}</Text>}
     </View>
-    <Text style={[styles.chevron, danger && { color: COLORS.danger }]}>›</Text>
+    <Text style={[styles.chevron, danger && { color: colors.dangerText }]}>›</Text>
   </TouchableOpacity>
-);
+  );
+};
 
 const SettingsScreen = ({ navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const { user, signOut } = useAuth();
   const { prefs, setPref } = useDevicePrefs();
   const { restart: restartOnboarding } = useOnboarding();
+  const { preference: themePreference, setPreference: setThemePreference } = useTheme();
   const isStaff = user?.role === 'security' || user?.role === 'admin';
   const isAdmin = user?.role === 'admin';
 
@@ -205,7 +216,7 @@ const SettingsScreen = ({ navigation }) => {
             <Switch
               value={prefs.safetyAlerts}
               onValueChange={(v) => setPref('safetyAlerts', v)}
-              trackColor={{ true: COLORS.primary }}
+              trackColor={{ true: colors.primary }}
               accessibilityLabel="Safety alerts"
             />
           </View>
@@ -234,10 +245,37 @@ const SettingsScreen = ({ navigation }) => {
             <Switch
               value={prefs.shareLocation}
               onValueChange={(v) => setPref('shareLocation', v)}
-              trackColor={{ true: COLORS.primary }}
+              trackColor={{ true: colors.primary }}
               accessibilityLabel="Share approximate location"
             />
           </View>
+        </View>
+
+        {/* Appearance */}
+        <Text style={styles.sectionTitle}>Appearance</Text>
+        <View style={styles.card}>
+          <View style={styles.themeRow} accessibilityRole="radiogroup" accessibilityLabel="Appearance">
+            {THEME_OPTIONS.map((option) => {
+              const selected = themePreference === option.value;
+              return (
+                <TouchableOpacity
+                  key={option.value}
+                  style={[styles.themeChip, selected && styles.themeChipSelected]}
+                  onPress={() => setThemePreference(option.value)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={option.label}
+                >
+                  <Text style={[styles.themeChipText, selected && styles.themeChipTextSelected]}>{option.label}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          <Text style={[styles.rowHint, { marginBottom: 10 }]}>
+            {themePreference === 'system'
+              ? "Follows your phone's light or dark setting."
+              : 'Maps and exported reports are always light.'}
+          </Text>
         </View>
 
         {/* Account */}
@@ -305,62 +343,70 @@ const SettingsScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
-  header: { backgroundColor: COLORS.primary, padding: 16, alignItems: 'center' },
-  headerTitle: { color: COLORS.white, fontSize: 18, fontWeight: '700' },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
+  header: { backgroundColor: colors.primary, padding: 16, alignItems: 'center' },
+  headerTitle: { color: colors.white, fontSize: 18, fontWeight: '700' },
   content: { padding: 16, paddingBottom: 40 },
   sectionTitle: {
-    fontSize: 13, fontWeight: '700', color: COLORS.textSecondary, textTransform: 'uppercase',
+    fontSize: 13, fontWeight: '700', color: colors.textSecondary, textTransform: 'uppercase',
     letterSpacing: 0.8, marginTop: 24, marginBottom: 8, marginLeft: 4,
   },
   card: {
-    backgroundColor: COLORS.white, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 6,
-    borderWidth: 1, borderColor: COLORS.border,
+    backgroundColor: colors.surface, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 6,
+    borderWidth: 1, borderColor: colors.border,
   },
   avatarRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12 },
   avatar: {
-    width: 56, height: 56, borderRadius: 28, backgroundColor: COLORS.primary,
+    width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary,
     alignItems: 'center', justifyContent: 'center', marginRight: 14,
   },
-  avatarText: { color: COLORS.white, fontSize: 24, fontWeight: '700' },
+  avatarText: { color: colors.white, fontSize: 24, fontWeight: '700' },
   avatarInfo: { flex: 1 },
-  userName: { fontSize: 18, fontWeight: '600', color: COLORS.text },
-  userDetail: { fontSize: 13, color: COLORS.textSecondary, marginTop: 2 },
+  userName: { fontSize: 18, fontWeight: '600', color: colors.text },
+  userDetail: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
   userRole: {
-    fontSize: 12, color: COLORS.primary, fontWeight: '600', marginTop: 4, textTransform: 'capitalize',
+    fontSize: 12, color: colors.link, fontWeight: '600', marginTop: 4, textTransform: 'capitalize',
   },
   navRow: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingVertical: 12, minHeight: 48,
   },
-  rowDivider: { borderBottomWidth: 1, borderBottomColor: COLORS.border },
+  rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
   rowText: { flex: 1, marginRight: 12 },
-  rowLabel: { fontSize: 15, color: COLORS.text },
-  rowHint: { fontSize: 12, color: COLORS.textSecondary, marginTop: 2, lineHeight: 16 },
-  chevron: { fontSize: 22, color: COLORS.grey },
-  linkText: { color: COLORS.primary, fontSize: 14, fontWeight: '600' },
+  rowLabel: { fontSize: 15, color: colors.text },
+  rowHint: { fontSize: 12, color: colors.textSecondary, marginTop: 2, lineHeight: 16 },
+  chevron: { fontSize: 22, color: colors.grey },
+  linkText: { color: colors.link, fontSize: 14, fontWeight: '600' },
   prefRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 },
-  prefRowBorder: { borderTopWidth: 1, borderTopColor: COLORS.border },
+  prefRowBorder: { borderTopWidth: 1, borderTopColor: colors.border },
   contactRow: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12,
   },
-  contactRowBorder: { borderTopWidth: 1, borderTopColor: COLORS.border },
-  contactName: { flex: 1, fontSize: 15, color: COLORS.text, marginRight: 12 },
-  contactPhone: { fontSize: 14, color: COLORS.textSecondary },
-  emptyText: { fontSize: 14, color: COLORS.textSecondary, paddingVertical: 12 },
+  contactRowBorder: { borderTopWidth: 1, borderTopColor: colors.border },
+  contactName: { flex: 1, fontSize: 15, color: colors.text, marginRight: 12 },
+  contactPhone: { fontSize: 14, color: colors.textSecondary },
+  emptyText: { fontSize: 14, color: colors.textSecondary, paddingVertical: 12 },
   warningBox: {
-    backgroundColor: '#FFF3CD', borderRadius: 8, padding: 12, marginBottom: 10, marginTop: 2,
-    borderLeftWidth: 4, borderLeftColor: COLORS.warning,
+    backgroundColor: colors.warningBg, borderRadius: 8, padding: 12, marginBottom: 10, marginTop: 2,
+    borderLeftWidth: 4, borderLeftColor: colors.warning,
   },
-  warningText: { color: '#856404', fontSize: 13, lineHeight: 18 },
-  warningLink: { color: '#856404', fontSize: 13, fontWeight: '700', marginTop: 8, textDecorationLine: 'underline' },
+  warningText: { color: colors.onWarningBg, fontSize: 13, lineHeight: 18 },
+  warningLink: { color: colors.onWarningBg, fontSize: 13, fontWeight: '700', marginTop: 8, textDecorationLine: 'underline' },
   logoutButton: {
-    borderWidth: 1.5, borderColor: COLORS.danger, borderRadius: 8,
-    padding: 14, alignItems: 'center', marginTop: 28, backgroundColor: COLORS.white,
+    borderWidth: 1.5, borderColor: colors.danger, borderRadius: 8,
+    padding: 14, alignItems: 'center', marginTop: 28, backgroundColor: colors.surface,
   },
-  logoutButtonText: { color: COLORS.danger, fontSize: 16, fontWeight: '600' },
+  logoutButtonText: { color: colors.dangerText, fontSize: 16, fontWeight: '600' },
   disabled: { opacity: 0.6 },
+  themeRow: { flexDirection: 'row', gap: 8, paddingTop: 12, paddingBottom: 8 },
+  themeChip: {
+    flex: 1, borderWidth: 1.5, borderColor: colors.border, borderRadius: 20,
+    paddingVertical: 10, alignItems: 'center',
+  },
+  themeChipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  themeChipText: { fontSize: 13, fontWeight: '600', color: colors.text },
+  themeChipTextSelected: { color: colors.white },
 });
 
 export default SettingsScreen;
