@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View, Text, TextInput, FlatList, TouchableOpacity, StyleSheet, SafeAreaView, ActivityIndicator, Alert,
 } from 'react-native';
-import { COLORS } from '../constants/theme';
+import { COLORS, readableOnSurface } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 import ScreenHeader from '../components/ScreenHeader';
 import ErrorState from '../components/ErrorState';
 import Badge from '../components/Badge';
@@ -20,6 +21,7 @@ const SEARCH_DELAY_MS = 400;
 
 /** Admin only: find an account and change its role. */
 const ManageUsersScreen = ({ navigation }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const { user } = useAuth();
   const [query, setQuery] = useState('');
   const [users, setUsers] = useState([]);
@@ -114,12 +116,12 @@ const ManageUsersScreen = ({ navigation }) => {
             {ROLES.filter((r) => r.value !== item.role).map((r) => (
               <TouchableOpacity
                 key={r.value}
-                style={[styles.roleButton, { borderColor: r.color }, saving && styles.disabled]}
+                style={[styles.roleButton, { borderColor: readableOnSurface(colors, r.color) }, saving && styles.disabled]}
                 onPress={() => confirmRole(item, r.value)}
                 disabled={saving}
                 accessibilityRole="button"
               >
-                <Text style={[styles.roleButtonText, { color: r.color }]}>Make {r.label}</Text>
+                <Text style={[styles.roleButtonText, { color: readableOnSurface(colors, r.color) }]}>Make {r.label}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -135,7 +137,7 @@ const ManageUsersScreen = ({ navigation }) => {
         <TextInput
           style={styles.searchInput}
           placeholder="Search by name or email"
-          placeholderTextColor={COLORS.grey}
+          placeholderTextColor={colors.grey}
           value={query}
           onChangeText={setQuery}
           autoCapitalize="none"
@@ -149,7 +151,7 @@ const ManageUsersScreen = ({ navigation }) => {
       </View>
 
       {loading && users.length === 0 ? (
-        <View style={styles.centre}><ActivityIndicator size="large" color={COLORS.primary} /></View>
+        <View style={styles.centre}><ActivityIndicator size="large" color={colors.link} /></View>
       ) : (
         <FlatList
           data={users}
@@ -173,29 +175,29 @@ const ManageUsersScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
+const createStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  searchBar: { padding: 12, backgroundColor: COLORS.white, borderBottomWidth: 1, borderBottomColor: COLORS.border },
+  searchBar: { padding: 12, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border },
   searchInput: {
-    borderWidth: 1, borderColor: COLORS.border, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10,
-    fontSize: 15, backgroundColor: COLORS.greyLight, color: COLORS.text,
+    borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10,
+    fontSize: 15, backgroundColor: colors.greyLight, color: colors.text,
   },
-  searchHint: { fontSize: 12, color: COLORS.textSecondary, marginTop: 6 },
+  searchHint: { fontSize: 12, color: colors.textSecondary, marginTop: 6 },
   content: { padding: 12, paddingBottom: 40 },
   card: {
-    backgroundColor: COLORS.white, borderRadius: 12, padding: 14, marginBottom: 8,
-    borderWidth: 1, borderColor: COLORS.border,
+    backgroundColor: colors.surface, borderRadius: 12, padding: 14, marginBottom: 8,
+    borderWidth: 1, borderColor: colors.border,
   },
   cardHeader: { flexDirection: 'row', alignItems: 'center' },
-  name: { fontSize: 15, fontWeight: '700', color: COLORS.text },
-  email: { fontSize: 13, color: COLORS.textSecondary, marginTop: 2 },
-  selfNote: { fontSize: 12, color: COLORS.textSecondary, marginTop: 8 },
+  name: { fontSize: 15, fontWeight: '700', color: colors.text },
+  email: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
+  selfNote: { fontSize: 12, color: colors.textSecondary, marginTop: 8 },
   roleRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
   roleButton: { flex: 1, borderWidth: 1.5, borderRadius: 8, paddingVertical: 10, alignItems: 'center' },
   roleButtonText: { fontSize: 13, fontWeight: '700' },
   disabled: { opacity: 0.5 },
-  empty: { textAlign: 'center', color: COLORS.textSecondary, fontSize: 13, paddingVertical: 24 },
+  empty: { textAlign: 'center', color: colors.textSecondary, fontSize: 13, paddingVertical: 24 },
 });
 
 export default ManageUsersScreen;
