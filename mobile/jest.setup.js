@@ -10,3 +10,6 @@ jest.mock('./src/constants/config', () => ({
   FIREBASE_CONFIG: {},
   PRIVACY_POLICY_URL: '',
 }));
+
+// The icon font needs native font loading; tests only need a placeholder.
+jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
