@@ -1,6 +1,7 @@
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet, Platform } from 'react-native';
 import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 
 // react-native-webview has no web implementation; in the browser we render the
 // same HTML in an <iframe> instead. Required lazily so the native module is
@@ -172,6 +173,7 @@ const allowRequest = (req) => req.url.startsWith('about:') || req.url.startsWith
 const LeafletMap = forwardRef(({
   latitude, longitude, zoom = 17, landmarks, style, onReady, pickable = false, onPick,
 }, ref) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const webRef = useRef(null);
   const [ready, setReady] = useState(false);
   const readyRef = useRef(false);
@@ -244,11 +246,11 @@ const LeafletMap = forwardRef(({
           title="Campus map"
           srcDoc={htmlRef.current}
           sandbox="allow-scripts"
-          style={{ border: 0, width: '100%', height: '100%', backgroundColor: COLORS.greyLight }}
+          style={{ border: 0, width: '100%', height: '100%', backgroundColor: colors.greyLight }}
         />
         {!ready && (
           <View style={styles.loadingOverlay} pointerEvents="none">
-            <ActivityIndicator size="large" color={COLORS.primary} />
+            <ActivityIndicator size="large" color={colors.link} />
           </View>
         )}
       </View>
@@ -272,14 +274,14 @@ const LeafletMap = forwardRef(({
         startInLoadingState
         renderLoading={() => (
           <View style={styles.loadingOverlay}>
-            <ActivityIndicator size="large" color={COLORS.primary} />
+            <ActivityIndicator size="large" color={colors.link} />
           </View>
         )}
         accessibilityLabel="Campus map"
       />
       {!ready && (
         <View style={styles.loadingOverlay} pointerEvents="none">
-          <ActivityIndicator size="large" color={COLORS.primary} />
+          <ActivityIndicator size="large" color={colors.link} />
         </View>
       )}
     </View>
@@ -288,9 +290,9 @@ const LeafletMap = forwardRef(({
 
 LeafletMap.displayName = 'LeafletMap';
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: { flex: 1, position: 'relative' },
-  map: { flex: 1, backgroundColor: COLORS.greyLight },
+  map: { flex: 1, backgroundColor: colors.greyLight },
   loadingOverlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(255,255,255,0.6)',
