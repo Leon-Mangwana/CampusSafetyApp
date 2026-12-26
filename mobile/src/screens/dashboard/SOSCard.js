@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { COLORS } from '../../constants/theme';
+import { useThemedStyles } from '../../context/ThemeContext';
 import { StatusBadge } from '../../components/Badge';
 import PlaceLabel from '../../components/PlaceLabel';
 import { dial } from '../../utils/dial';
@@ -8,6 +8,7 @@ import { hasCoords, openInMaps } from '../../utils/maps';
 import { formatRelativeTime } from '../../hooks/useRelativeTime';
 
 const SOSCard = ({ alert, now, onTrack, onRespond }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
   const located = hasCoords(alert);
   return (
     <View style={styles.card} accessibilityLabel={`Active SOS from ${alert.userName || 'unknown'}`}>
@@ -35,12 +36,12 @@ const SOSCard = ({ alert, now, onTrack, onRespond }) => {
       )}
 
       <View style={styles.actionRow}>
-        <TouchableOpacity style={[styles.actionButton, { backgroundColor: COLORS.primary }]} onPress={() => onTrack(alert)} accessibilityRole="button">
+        <TouchableOpacity style={[styles.actionButton, { backgroundColor: colors.primary }]} onPress={() => onTrack(alert)} accessibilityRole="button">
           <Text style={styles.actionText}>Track Live</Text>
         </TouchableOpacity>
         {located ? (
           <TouchableOpacity
-            style={[styles.actionButton, { backgroundColor: COLORS.primaryDark }]}
+            style={[styles.actionButton, { backgroundColor: colors.primaryDark }]}
             onPress={() => openInMaps(alert.latitude, alert.longitude, `SOS ${alert.userName || ''}`)}
             accessibilityRole="button"
           >
@@ -48,7 +49,7 @@ const SOSCard = ({ alert, now, onTrack, onRespond }) => {
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
-            style={[styles.actionButton, { backgroundColor: alert.userPhone ? COLORS.danger : COLORS.grey }]}
+            style={[styles.actionButton, { backgroundColor: alert.userPhone ? colors.danger : colors.grey }]}
             onPress={() => dial(alert.userPhone, alert.userName || 'the student')}
             disabled={!alert.userPhone}
             accessibilityRole="button"
@@ -65,22 +66,22 @@ const SOSCard = ({ alert, now, onTrack, onRespond }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   card: {
-    backgroundColor: '#FFEBEE', borderRadius: 12, padding: 14,
-    marginBottom: 8, borderLeftWidth: 4, borderLeftColor: COLORS.danger,
+    backgroundColor: colors.dangerBg, borderRadius: 12, padding: 14,
+    marginBottom: 8, borderLeftWidth: 4, borderLeftColor: colors.danger,
   },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  name: { flex: 1, fontSize: 15, fontWeight: '700', color: COLORS.danger, marginRight: 8 },
+  name: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.dangerText, marginRight: 8 },
   liveRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4, marginBottom: 4 },
-  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.danger, marginRight: 6 },
-  liveLabel: { color: COLORS.danger, fontWeight: '800', fontSize: 11, letterSpacing: 1 },
-  liveTime: { marginLeft: 'auto', color: COLORS.textSecondary, fontSize: 11 },
-  warning: { fontSize: 12, color: COLORS.warning, fontWeight: '600', marginTop: 2 },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger, marginRight: 6 },
+  liveLabel: { color: colors.dangerText, fontWeight: '800', fontSize: 11, letterSpacing: 1 },
+  liveTime: { marginLeft: 'auto', color: colors.textSecondary, fontSize: 11 },
+  warning: { fontSize: 12, color: colors.warningText, fontWeight: '600', marginTop: 2 },
   actionRow: { flexDirection: 'row', marginTop: 8, gap: 12 },
   actionButton: { flex: 1, height: 42, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
-  actionText: { color: COLORS.white, fontWeight: '600', fontSize: 14 },
-  respondButton: { backgroundColor: COLORS.danger, borderRadius: 6, padding: 10, alignItems: 'center', marginTop: 8 },
+  actionText: { color: colors.white, fontWeight: '600', fontSize: 14 },
+  respondButton: { backgroundColor: colors.danger, borderRadius: 6, padding: 10, alignItems: 'center', marginTop: 8 },
 });
 
 export default React.memo(SOSCard);
