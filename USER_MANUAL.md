@@ -398,6 +398,9 @@ filter chips.
      removed their name and phone number from past SOS alerts, and
      closed any open SOS alert. Anonymous incident reports were kept.
      Security and administrator accounts could not be deleted this way.
+   - Choose the **Appearance**: **Light**, **Dark**, or **Match
+     phone** to follow the phone's own light or dark setting. Maps and
+     exported reports were always shown in light colours.
    - See the application **version** and, where the institution had
      published it, open the **Privacy notice**.
    - **Sign out** of the application. Signing out ended the session on
