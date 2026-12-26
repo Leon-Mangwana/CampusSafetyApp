@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { View, TextInput, TouchableOpacity, Text, StyleSheet } from 'react-native';
-import { COLORS } from '../constants/theme';
+import { useThemedStyles } from '../context/ThemeContext';
 
 const PasswordInput = ({ style, ...props }) => {
+  const { styles } = useThemedStyles(createStyles);
   const [visible, setVisible] = useState(false);
 
   return (
@@ -27,20 +28,20 @@ const PasswordInput = ({ style, ...props }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 8,
-    backgroundColor: COLORS.greyLight,
+    backgroundColor: colors.greyLight,
   },
   input: {
     flex: 1,
     padding: 14,
     fontSize: 15,
-    color: COLORS.text,
+    color: colors.text,
   },
   toggle: {
     paddingHorizontal: 14,
