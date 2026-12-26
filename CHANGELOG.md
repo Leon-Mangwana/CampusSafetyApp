@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — dark mode
+
+- Light and dark themes. Settings → Appearance offers Light, Dark and Match phone; the choice is
+  stored on the device. The default is Light (`DEFAULT_THEME_PREFERENCE` in
+  `context/ThemeContext.js`); change it to `'system'` to follow the phone by default.
+- `constants/theme.js` now has `LIGHT_COLORS` and `DARK_COLORS` with identical keys. Screens get
+  their palette and styles from `useThemedStyles(createStyles)` instead of importing `COLORS`.
+  All 37 styled components and screens were converted.
+- New semantic colours: `surface`, `link`, `dangerText`, `successText`, `warningText` and tinted
+  notice backgrounds with their text colours, replacing hard-coded hex values.
+- Accessibility fix in the existing light theme: orange warning text on white was 2.7:1; it now
+  uses a darker orange (5:1). Tests check contrast ratios for both palettes.
+- Maps, the PDF report and the red "SOS active" screen look the same in both themes.
+- `app.json` `userInterfaceStyle` is now `automatic`, so "Match phone" works in builds.
+
 ## Unreleased — heatmap filters
 
 - The campus map can be filtered by period (7, 30 or 90 days), by any of the nine incident types
